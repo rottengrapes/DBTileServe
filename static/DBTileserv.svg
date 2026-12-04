@@ -1,0 +1,19 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer Rounded Square with Gold Border -->
+  <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+  
+  <!-- Back/North Diamond (Solid Teal) -->
+  <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+  
+  <!-- Front/South Diamond (Solid Teal) -->
+  <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+  
+  <!-- West/Left Diamond (Outlined Teal, White Center) -->
+  <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+  
+  <!-- East/Right Diamond (Outlined Teal, White Center) -->
+  <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+  
+  <!-- Top Floating Diamond Layer (Solid Teal with Rounded Corners) -->
+  <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+</svg>

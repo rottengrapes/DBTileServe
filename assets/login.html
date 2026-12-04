@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBTileServe - Login</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c8ad25%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M50%2026.5%20L68.5%2037.5%20L50%2049%20L31.5%2037.5%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3Cpath%20d%3D%22M50%2054%20L68.5%2065%20L50%2078.5%20L31.5%2065%20Z%22%20fill%3D%22%2325b6bc%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2052.5%20L29.5%2040.5%20L47.5%2052.5%20L29.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M52.5%2052.5%20L70.5%2040.5%20L89%2052.5%20L70.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47.8%2022.2%20C49%2021.4%2051%2021.4%2052.2%2022.2%20L69.5%2033.2%20C70.8%2034%2070.8%2035.6%2069.5%2036.4%20L52.2%2047.4%20C51%2048.2%2049%2048.2%2047.8%2047.4%20L30.5%2036.4%20C29.2%2035.6%2029.2%2034%2030.5%2033.2%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="alternate icon" type="image/png" href="/static/DBTileserv.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      // Default load white / light theme if not explicitly chosen
+      var theme = localStorage.getItem('dbtile_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    /* Default / White (Light) Theme */
+    :root,
+    html[data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --border-subtle: #e2e8f0;
+      --border-bright: #cbd5e1;
+      --border-accent: rgba(13, 148, 155, 0.45);
+      --border-gold: rgba(189, 174, 27, 0.5);
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0d949b;
+      --primary-hover: #087379;
+      --primary-glow: rgba(13, 148, 155, 0.2);
+      --primary-text: #ffffff;
+      --accent: #bdae1b;
+      --accent-hover: #a39512;
+      --accent-glow: rgba(189, 174, 27, 0.2);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+      --danger-border: rgba(239, 68, 68, 0.25);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Dark Theme */
+    html[data-theme="dark"] {
+      --bg-base: #090e11;
+      --bg-surface: #0f171c;
+      --bg-surface-elevated: #152228;
+      --bg-surface-hover: #1c2c34;
+      --bg-glass: rgba(15, 23, 28, 0.88);
+      --border-subtle: #1c2b33;
+      --border-bright: #293f4b;
+      --border-accent: rgba(34, 184, 190, 0.35);
+      --border-gold: rgba(206, 190, 39, 0.4);
+      --text-main: #f1f5f9;
+      --text-heading: #ffffff;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --primary: #22b8be;
+      --primary-hover: #32c8ce;
+      --primary-glow: rgba(34, 184, 190, 0.28);
+      --primary-text: #04161d;
+      --accent: #cebe27;
+      --accent-hover: #dfcf33;
+      --accent-glow: rgba(206, 190, 39, 0.28);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.3);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      background-image: 
+        radial-gradient(circle at 50% 15%, rgba(13, 148, 155, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(189, 174, 27, 0.06) 0%, transparent 50%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeIn 0.4s ease-out;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--primary), var(--accent));
+    }
+
+    .theme-top-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 2px;
+      gap: 2px;
+      z-index: 10;
+    }
+
+    .theme-top-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+      outline: none;
+    }
+
+    .theme-top-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 1px 4px var(--primary-glow);
+    }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 28px;
+      margin-top: 6px;
+    }
+
+    .brand-icon {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+    }
+
+    .brand-title span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .brand-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .error-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #ef4444;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .error-banner.hidden {
+      display: none;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .form-control::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 42px;
+      margin-top: 10px;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.18s, transform 0.18s;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 0 14px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 11.5px;
+      margin-top: 24px;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+    <div class="login-card">
+      <!-- Theme Switcher Pill -->
+      <div class="theme-top-toggle" role="radiogroup" aria-label="Theme Selection">
+        <button id="theme-btn-light" type="button" onclick="setLoginTheme('light')" class="theme-top-btn active" title="Light Theme (White Default)">
+          <span>☀️</span>
+          <span>Light</span>
+        </button>
+        <button id="theme-btn-dark" type="button" onclick="setLoginTheme('dark')" class="theme-top-btn" title="Dark Theme">
+          <span>🌙</span>
+          <span>Dark</span>
+        </button>
+      </div>
+
+      <div class="brand-header">
+        <div class="brand-icon" title="DBTileServe">
+          <svg class="brand-logo-img" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DBTileServe Logo">
+            <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+            <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+            <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+            <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+          </svg>
+        </div>
+        <h1 class="brand-title">DBTileServe <span>Console</span></h1>
+        <p class="brand-desc">Sign in with your configured credentials</p>
+      </div>
+
+      <div id="error-banner" class="error-banner {{ if not .Error }}hidden{{ end }}">
+        <span>⚠️</span>
+        <span id="error-message">{{ if .Error }}{{ .Error }}{{ end }}</span>
+      </div>
+
+      <form id="login-form" method="POST" action="/login">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control" placeholder="admin" required autofocus autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn-submit" id="submit-btn">
+          <span>Sign In</span>
+          <span>➔</span>
+        </button>
+      </form>
+
+      <div class="footer-note">
+        Protected Console Access &bull; DBTileServe
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setLoginTheme(theme) {
+      if (theme !== 'dark') theme = 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem('dbtile_theme', theme);
+      } catch (e) {}
+      updateLoginThemeUI(theme);
+    }
+
+    function updateLoginThemeUI(theme) {
+      const btnLight = document.getElementById('theme-btn-light');
+      const btnDark = document.getElementById('theme-btn-dark');
+      if (btnLight && btnDark) {
+        if (theme === 'dark') {
+          btnDark.classList.add('active');
+          btnLight.classList.remove('active');
+        } else {
+          btnLight.classList.add('active');
+          btnDark.classList.remove('active');
+        }
+      }
+    }
+
+    // Sync UI on load
+    (function() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      updateLoginThemeUI(current);
+    })();
+    // Check URL parameters for errors
+    const params = new URLSearchParams(window.location.search);
+    const errorParam = params.get('error');
+    if (errorParam) {
+      const banner = document.getElementById('error-banner');
+      const msg = document.getElementById('error-message');
+      if (banner && msg) {
+        msg.textContent = errorParam;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    // AJAX Form Submission
+    const loginForm = document.getElementById('login-form');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const submitBtn = document.getElementById('submit-btn');
+        const banner = document.getElementById('error-banner');
+        const msg = document.getElementById('error-message');
+
+        const u = usernameInput ? usernameInput.value.trim() : '';
+        const p = passwordInput ? passwordInput.value : '';
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Signing In...</span>';
+        }
+
+        try {
+          const res = await fetch('/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ username: u, password: p })
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.status === 'success') {
+            if (data.api_key) {
+              localStorage.setItem('dbtile_api_key', data.api_key);
+            }
+            window.location.href = '/';
+            return;
+          }
+
+          if (banner && msg) {
+            msg.textContent = data.error || 'Invalid username or password';
+            banner.classList.remove('hidden');
+          }
+        } catch (err) {
+          loginForm.submit();
+          return;
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Sign In</span> <span>➔</span>';
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

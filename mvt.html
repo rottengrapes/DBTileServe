@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBTileServe - Vector Tile Inspector</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c8ad25%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M50%2026.5%20L68.5%2037.5%20L50%2049%20L31.5%2037.5%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3Cpath%20d%3D%22M50%2054%20L68.5%2065%20L50%2078.5%20L31.5%2065%20Z%22%20fill%3D%22%2325b6bc%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2052.5%20L29.5%2040.5%20L47.5%2052.5%20L29.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M52.5%2052.5%20L70.5%2040.5%20L89%2052.5%20L70.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47.8%2022.2%20C49%2021.4%2051%2021.4%2052.2%2022.2%20L69.5%2033.2%20C70.8%2034%2070.8%2035.6%2069.5%2036.4%20L52.2%2047.4%20C51%2048.2%2049%2048.2%2047.8%2047.4%20L30.5%2036.4%20C29.2%2035.6%2029.2%2034%2030.5%2033.2%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3C%2Fsvg%3E">
+    <link rel="alternate icon" type="image/png" href="/static/DBTileserv.png">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+    />
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+    <script>
+        (function() {
+            var theme = localStorage.getItem('dbtile_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+        function toggleMVTTheme() {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('dbtile_theme', next); } catch(e){}
+            var btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+        }
+        window.addEventListener('DOMContentLoaded', function() {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            var btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.textContent = cur === 'dark' ? '☀️ Light' : '🌙 Dark';
+        });
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        :root,
+        html[data-theme="light"] {
+            --bg-base: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.94);
+            --border-subtle: #cbd5e1;
+            --border-bright: #94a3b8;
+            --text-main: #1e293b;
+            --text-heading: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0d949b;
+            --primary-hover: #087379;
+            --accent: #bdae1b;
+            --input-bg: #f1f5f9;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+        }
+        html[data-theme="dark"] {
+            --bg-base: #090e11;
+            --bg-surface: #0f171c;
+            --bg-glass: rgba(17, 24, 39, 0.94);
+            --border-subtle: #1c2b33;
+            --border-bright: #374151;
+            --text-main: #f1f5f9;
+            --text-heading: #ffffff;
+            --text-muted: #9ca3af;
+            --primary: #22b8be;
+            --primary-hover: #32c8ce;
+            --accent: #cebe27;
+            --input-bg: #1f2937;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        html, body, #map {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-main);
+        }
+        #controls-panel {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 10;
+            background: var(--bg-glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 10px;
+            color: var(--text-main);
+            width: 360px;
+            box-shadow: var(--shadow);
+        }
+        #controls-panel h1 {
+            font-size: 15px;
+            margin: 0 0 12px 0;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--primary);
+        }
+        .header-title-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 3px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            color: var(--text-main);
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-bright);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 13px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(13, 148, 155, 0.25);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 9px 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-submit:hover {
+            background: var(--primary-hover);
+        }
+        #status-bar {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+            word-break: break-all;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="controls-panel">
+    <h1>
+        <span class="header-title-left">
+            <svg style="width:20px;height:20px;flex-shrink:0;border-radius:4px;overflow:hidden;vertical-align:middle;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+              <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+              <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+              <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+            </svg>
+            DBTileServe Inspector
+        </span>
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" onclick="toggleMVTTheme()" title="Switch Light / Dark Theme">🌙 Dark</button>
+    </h1>
+
+    <div class="form-group">
+        <label for="input-host">Server Host</label>
+        <input type="text" id="input-host" value="http://localhost:7800" placeholder="e.g. http://localhost:7800" />
+    </div>
+
+    <div class="form-group">
+        <label for="input-layer">Layer Name</label>
+        <input type="text" id="input-layer" value="public.my_table" placeholder="e.g. public.my_table or conn.layer" />
+    </div>
+
+    <div class="form-group">
+        <label for="input-source-layer">Source Layer (ST_AsMVT Name)</label>
+        <input type="text" id="input-source-layer" value="" placeholder="Defaults to table/collection name" />
+    </div>
+
+    <div class="form-group">
+        <label for="input-filter">Filter Query (Optional)</label>
+        <input type="text" id="input-filter" value="" placeholder="e.g. status='active' or limit=5000" />
+    </div>
+
+    <button class="btn-submit" id="btn-load">Load Vector Tiles</button>
+
+    <div id="status-bar">Configure layer and click Load Vector Tiles.</div>
+</div>
+
+<div id="map"></div>
+
+<script>
+// Extract URL parameters if provided (e.g. ?layer=my_layer&host=http://localhost:7800)
+const params = new URLSearchParams(window.location.search);
+if (params.get("host")) {
+    document.getElementById("input-host").value = params.get("host");
+} else if (window.location.origin && window.location.origin !== "null" && window.location.protocol.startsWith("http")) {
+    document.getElementById("input-host").value = window.location.origin;
+}
+if (params.get("layer")) document.getElementById("input-layer").value = params.get("layer");
+if (params.get("source_layer")) document.getElementById("input-source-layer").value = params.get("source_layer");
+if (params.get("filter")) document.getElementById("input-filter").value = params.get("filter");
+
+const map = new maplibregl.Map({
+    container: "map",
+    center: [0, 20],
+    zoom: 2,
+    style: {
+        version: 8,
+        sources: {
+            osm: {
+                type: "raster",
+                tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                tileSize: 256,
+                attribution: "© OpenStreetMap contributors"
+            }
+        },
+        layers: [
+            {
+                id: "osm",
+                type: "raster",
+                source: "osm"
+            }
+        ]
+    }
+});
+
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+map.addControl(new maplibregl.FullscreenControl(), "top-right");
+
+function updateTiles() {
+    const host = document.getElementById("input-host").value.trim().replace(/\/+$/, "");
+    const layer = document.getElementById("input-layer").value.trim();
+    let sourceLayer = document.getElementById("input-source-layer").value.trim();
+    const filter = document.getElementById("input-filter").value.trim();
+    const statusBar = document.getElementById("status-bar");
+
+    if (!layer) {
+        statusBar.textContent = "Error: Layer name cannot be empty.";
+        statusBar.style.color = "#ef4444";
+        return;
+    }
+
+    if (!sourceLayer) {
+        // Derive source layer name from last segment of layer identifier
+        const parts = layer.split(".");
+        sourceLayer = parts[parts.length - 1];
+    }
+
+    // Clean up existing vector source and layers
+    ["mvt-points", "mvt-lines", "mvt-polygons"].forEach(id => {
+        if (map.getLayer(id)) map.removeLayer(id);
+    });
+    if (map.getSource("mvt-source")) {
+        map.removeSource("mvt-source");
+    }
+
+    let tileURL = `${host}/${layer}/{z}/{x}/{y}.pbf`;
+    if (filter) {
+        tileURL += `?${filter}`;
+    }
+
+    statusBar.textContent = `Loading: ${tileURL}`;
+    statusBar.style.color = "#9ca3af";
+
+    try {
+        map.addSource("mvt-source", {
+            type: "vector",
+            tiles: [tileURL],
+            minzoom: 0,
+            maxzoom: 22
+        });
+
+        // Polygons
+        map.addLayer({
+            id: "mvt-polygons",
+            type: "fill",
+            source: "mvt-source",
+            "source-layer": sourceLayer,
+            paint: {
+                "fill-color": "#3b82f6",
+                "fill-opacity": 0.45,
+                "fill-outline-color": "#1d4ed8"
+            }
+        });
+
+        // Lines
+        map.addLayer({
+            id: "mvt-lines",
+            type: "line",
+            source: "mvt-source",
+            "source-layer": sourceLayer,
+            paint: {
+                "line-color": "#2563eb",
+                "line-width": 2.5
+            }
+        });
+
+        // Points
+        map.addLayer({
+            id: "mvt-points",
+            type: "circle",
+            source: "mvt-source",
+            "source-layer": sourceLayer,
+            paint: {
+                "circle-radius": 5,
+                "circle-color": "#ef4444",
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-width": 1.5
+            }
+        });
+
+        statusBar.textContent = `Active layer: "${sourceLayer}" from ${tileURL}`;
+        statusBar.style.color = "#34d399";
+    } catch (err) {
+        statusBar.textContent = `Error: ${err.message}`;
+        statusBar.style.color = "#ef4444";
+    }
+}
+
+document.getElementById("btn-load").addEventListener("click", updateTiles);
+
+map.on("load", () => {
+    // If layer query parameter was passed in URL, auto-load on start
+    if (params.get("layer")) {
+        updateTiles();
+    }
+});
+
+map.on("error", (e) => {
+    console.error("MapLibre error:", e);
+});
+</script>
+
+</body>
+</html>

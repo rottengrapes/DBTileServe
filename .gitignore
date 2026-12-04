@@ -1,0 +1,62 @@
+# ==============================================================================
+# DBTileServe - Git Ignore
+# ==============================================================================
+
+# Compiled Go Binaries
+dbtile_serve
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Local Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Runtime SQLite Database & Dynamic Connection State
+/data/
+data/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.sqlite
+data/*.sqlite3
+data/*.json
+!data/.gitkeep
+
+# Test, Coverage & Profiling Artifacts
+*.out
+*.test
+*.prof
+coverage.html
+cover.out
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE & Editor Directories
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+
+# Docker Compose Local Overrides
+docker-compose.override.yml
+
+
+/benchmark/
+*/benchmark/
+benchmark/

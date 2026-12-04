@@ -1,0 +1,64 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  dbtile-serve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dbtile-serve-app
+    restart: unless-stopped
+    ports:
+      - "${EXPOSE_PORT:-4500}:7800"
+    env_file:
+      - .env
+    environment:
+      - API_KEY=${API_KEY:-12345678asdfg}
+      - USERNAME=${ADMIN_USERNAME:-${USERNAME:-admin}}
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-${USERNAME:-admin}}
+      - PASSWORD=${ADMIN_PASSWORD:-${PASSWORD:-Admin@4321}}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-${PASSWORD:-Admin@4321}}
+      - DEBUG=${DEBUG:-false}
+      - HTTP_HOST=0.0.0.0
+      - HTTP_PORT=7800
+      - BASE_PATH=${BASE_PATH:-/}
+      - URL_BASE=${URL_BASE:-}
+      - CACHE_TTL=${CACHE_TTL:-60}
+      - ENABLE_METRICS=${ENABLE_METRICS:-true}
+      - HEALTH_ENDPOINT=${HEALTH_ENDPOINT:-/health}
+      # Tile cache: CACHE_ENABLE (default true). L2 Redis: REDIS_URL from .env
+      # if set, otherwise dbtileserve_redis - the private Redis inside this
+      # container (unix socket, no TCP port), which never touches any other Redis.
+      - EMBEDDED_REDIS_MAXMEMORY=${EMBEDDED_REDIS_MAXMEMORY:-256mb}
+    volumes:
+      - ./config.docker.toml:/root/config.toml:ro
+      - ./data:/root/data
+      - ./.env:/root/.env
+      - ./assets:/root/assets:ro
+      - ./docs:/root/docs:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7800/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 15s
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          # app + L1 memory cache (256 MB) + embedded Redis (256 MB)
+          memory: 1536M
+    networks:
+      - dbtile_network
+
+  # No separate Redis service: the image contains its own (dbtileserve_redis).
+  # To use an existing Redis instead, put REDIS_URL=redis://<host>:6379/0 in .env.
+
+networks:
+  dbtile_network:
+    name: dbtile_network
+    driver: bridge

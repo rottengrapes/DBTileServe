@@ -1,0 +1,320 @@
+<html>
+  <head>
+    <meta charset='utf-8' />
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>DBTileServe: {{.ID}}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c8ad25%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M50%2026.5%20L68.5%2037.5%20L50%2049%20L31.5%2037.5%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3Cpath%20d%3D%22M50%2054%20L68.5%2065%20L50%2078.5%20L31.5%2065%20Z%22%20fill%3D%22%2325b6bc%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2052.5%20L29.5%2040.5%20L47.5%2052.5%20L29.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M52.5%2052.5%20L70.5%2040.5%20L89%2052.5%20L70.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47.8%2022.2%20C49%2021.4%2051%2021.4%2052.2%2022.2%20L69.5%2033.2%20C70.8%2034%2070.8%2035.6%2069.5%2036.4%20L52.2%2047.4%20C51%2048.2%2049%2048.2%2047.8%2047.4%20L30.5%2036.4%20C29.2%2035.6%2029.2%2034%2030.5%2033.2%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3C%2Fsvg%3E" />
+    <link rel="alternate icon" type="image/png" href="/static/DBTileserv.png" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css" />
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+      (function() {
+        var theme = localStorage.getItem('dbtile_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+      function togglePreviewTheme() {
+        var cur = document.documentElement.getAttribute('data-theme') || 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('dbtile_theme', next); } catch(e){}
+      }
+    </script>
+    <style type="text/css">
+      :root,
+      html[data-theme="light"] {
+        --bg-base: #f8fafc;
+        --bg-surface: #ffffff;
+        --border-subtle: #cbd5e1;
+        --text-main: #1e293b;
+        --text-heading: #0f172a;
+        --primary: #0d949b;
+        --accent: #bdae1b;
+        --meta-bg: rgba(255, 255, 255, 0.94);
+        --popup-bg: rgba(255, 255, 255, 0.96);
+      }
+      html[data-theme="dark"] {
+        --bg-base: #090e11;
+        --bg-surface: #0f171c;
+        --border-subtle: #1c2b33;
+        --text-main: #f1f5f9;
+        --text-heading: #ffffff;
+        --primary: #22b8be;
+        --accent: #cebe27;
+        --meta-bg: rgba(15, 23, 28, 0.92);
+        --popup-bg: rgba(15, 23, 28, 0.95);
+      }
+      body {margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-base);color:var(--text-main);}
+      #map {position:absolute;top:0;bottom:0;left:0;right:0;width:100%;height:100%;}
+      #meta {
+        z-index: 2;
+        color: var(--text-main);
+        background: var(--meta-bg);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border-subtle);
+        border-top: 3px solid var(--accent);
+        border-radius: 8px;
+        position: absolute;
+        top: 10px;
+        left: 20px;
+        padding: 12px 18px;
+        margin: 0;
+        min-width: 200px;
+        max-width: 380px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      }
+      #meta h1 {margin:0;font-size:1.2rem;color:var(--primary);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+      #meta p {color:var(--text-main);font-size:13px;margin:6px 0 0;}
+      .theme-btn {
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 11px;
+        cursor: pointer;
+        color: var(--text-main);
+        font-weight: 600;
+      }
+      .ol-popup {
+        position: absolute;
+        background: var(--popup-bg);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+        padding: 12px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        border-top: 2px solid var(--accent);
+        bottom: 12px;
+        left: -50px;
+        min-width: 220px;
+        max-width: 340px;
+        font-size: 12px;
+        color: var(--text-main);
+        display: none;
+      }
+      .ol-popup:after, .ol-popup:before {
+        top: 100%;
+        border: solid transparent;
+        content: " ";
+        height: 0;
+        width: 0;
+        position: absolute;
+        pointer-events: none;
+      }
+      .ol-popup:after {
+        border-top-color: var(--popup-bg);
+        border-width: 8px;
+        left: 48px;
+        margin-left: -8px;
+      }
+      .ol-popup:before {
+        border-top-color: var(--border-subtle);
+        border-width: 9px;
+        left: 48px;
+        margin-left: -9px;
+      }
+      .ol-popup-closer {
+        text-decoration: none;
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        color: var(--text-main);
+        font-size: 14px;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .ol-popup-closer:hover { color: #e11d48; }
+      #arguments p { margin: 6px 0; font-size: 13px; }
+      #arguments input { padding: 4px 6px; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); border-radius: 4px; margin-left: 6px; }
+      #refreshbutton { padding: 4px 12px; background: var(--primary); color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+      #refreshbutton:hover { filter: brightness(1.1); }
+    </style>
+  </head>
+<body>
+
+  <div id="meta">
+    <h1>
+      <span style="display:inline-flex;align-items:center;gap:8px;">
+        <svg style="width:22px;height:22px;flex-shrink:0;border-radius:4px;overflow:hidden;vertical-align:middle;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+          <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+          <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+        </svg>
+        <span>{{ .ID }}</span>
+      </span>
+      <button class="theme-btn" onclick="togglePreviewTheme()" title="Switch Light / Dark Theme">☀️ / 🌙</button>
+    </h1>
+    {{ if .Description }}
+    <p>{{ .Description }}</p>
+    {{ end }}
+    <div id="arguments"></div>
+  </div>
+
+  <div id="map"></div>
+  <div id="popup" class="ol-popup">
+    <a href="#" id="popup-closer" class="ol-popup-closer">✖</a>
+    <div id="popup-content"></div>
+  </div>
+
+  <script>
+    if (!String.prototype.format) {
+      String.prototype.format = function() {
+        var args = arguments;
+        return this.replace(/{(\d+)}/g, function(match, number) {
+          return typeof args[number] != 'undefined' ? args[number] : match;
+        });
+      };
+    }
+
+    var map;
+    var vectorLayer;
+    var popupOverlay;
+
+    $.getJSON("{{ .ID }}.json", function(layer) {
+      console.log("{{ .ID }}.json", layer);
+
+      var container = document.getElementById('popup');
+      var content = document.getElementById('popup-content');
+      var closer = document.getElementById('popup-closer');
+
+      popupOverlay = new ol.Overlay({
+        element: container,
+        positioning: 'bottom-center',
+        stopEvent: true,
+        offset: [0, -10],
+        autoPan: { animation: { duration: 250 } }
+      });
+
+      closer.onclick = function() {
+        popupOverlay.setPosition(undefined);
+        container.style.display = 'none';
+        closer.blur();
+        return false;
+      };
+
+      if (layer["arguments"]) {
+        layer["arguments"].forEach(function (item) {
+          var nm = item["name"];
+          var inm = "input-" + nm;
+          var d = item["default"] || "";
+          var lbl = "<label for='{0}'>{1}</label>".format(inm, nm);
+          var inp = "<input id='{0}' value='{1}' size='10'>".format(inm, d);
+          $("#arguments").append("<p>{0} {1}</p>".format(lbl, inp));
+        });
+
+        $("#arguments").append("<p><button id='refreshbutton'>Update</button></p>");
+        $("#refreshbutton").on("click", function() {
+          var args = {};
+          layer["arguments"].forEach(function (item) {
+            var nm = item["name"];
+            var inm = "#input-" + nm;
+            args[nm] = $(inm).val();
+          });
+          var argstr = jQuery.param(args);
+          var newUrl = layer["tileurl"] + "?" + argstr;
+          console.log("Tile URL =", newUrl);
+          if (vectorLayer) {
+            vectorLayer.setSource(new ol.source.VectorTile({
+              format: new ol.format.MVT(),
+              url: newUrl
+            }));
+          }
+        });
+      }
+
+      // Base layer (OpenStreetMap)
+      var baseLayer = new ol.layer.Tile({
+        source: new ol.source.OSM()
+      });
+
+      var polyStyle = new ol.style.Style({
+        fill: new ol.style.Fill({ color: 'rgba(239, 68, 68, 0.25)' }),
+        stroke: new ol.style.Stroke({ color: '#ef4444', width: 1.5 })
+      });
+      var lineStyle = new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: '#ef4444', width: 2 })
+      });
+      var pointStyle = new ol.style.Style({
+        image: new ol.style.Circle({
+          radius: 5,
+          fill: new ol.style.Fill({ color: '#ef4444' }),
+          stroke: new ol.style.Stroke({ color: '#ffffff', width: 1.5 })
+        })
+      });
+
+      vectorLayer = new ol.layer.VectorTile({
+        source: new ol.source.VectorTile({
+          format: new ol.format.MVT(),
+          url: layer["tileurl"]
+        }),
+        style: function(feat) {
+          var gt = feat.getGeometry() ? feat.getGeometry().getType() : '';
+          if (gt.includes('Polygon')) return polyStyle;
+          if (gt.includes('Line')) return lineStyle;
+          return pointStyle;
+        }
+      });
+
+      var view = new ol.View({
+        center: ol.proj.fromLonLat([0, 0]),
+        zoom: 2
+      });
+
+      map = new ol.Map({
+        target: 'map',
+        layers: [baseLayer, vectorLayer],
+        view: view,
+        overlays: [popupOverlay]
+      });
+
+      // Fit bounds
+      var b = layer['bounds'];
+      if (b && b.length === 4) {
+        var isGlobal = Math.abs(b[0] - (-20037508.3427892)) < 10000;
+        if (!isGlobal) {
+          if (Math.abs(b[0]) > 180 || Math.abs(b[1]) > 90) {
+            view.fit(b, { padding: [50, 50, 50, 50], maxZoom: 16 });
+          } else {
+            var extent = ol.proj.transformExtent(b, 'EPSG:4326', 'EPSG:3857');
+            view.fit(extent, { padding: [50, 50, 50, 50], maxZoom: 16 });
+          }
+        }
+      }
+
+      // Hover cursor
+      map.on('pointermove', function(e) {
+        if (e.dragging) return;
+        var hit = map.hasFeatureAtPixel(e.pixel);
+        map.getTargetElement().style.cursor = hit ? 'pointer' : '';
+      });
+
+      // Feature click popup
+      map.on('click', function(e) {
+        var feature = null;
+        map.forEachFeatureAtPixel(e.pixel, function(f) {
+          if (!feature) feature = f;
+        });
+
+        if (feature) {
+          var props = feature.getProperties();
+          var h = '<div style="font-weight:700;margin-bottom:6px;border-bottom:1px solid #eee;padding-bottom:4px;">Feature Properties</div><div style="max-height:200px;overflow-y:auto;">';
+          for (var k in props) {
+            if (k === 'geometry' || k === 'layer') continue;
+            h += '<div><b>' + k + ':</b> ' + props[k] + '</div>';
+          }
+          h += '</div>';
+          content.innerHTML = h;
+          popupOverlay.setPosition(e.coordinate);
+          container.style.display = 'block';
+        } else {
+          popupOverlay.setPosition(undefined);
+          container.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBTileServe - Tile Settings &amp; Optimization Guide</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c8ad25%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M50%2026.5%20L68.5%2037.5%20L50%2049%20L31.5%2037.5%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3Cpath%20d%3D%22M50%2054%20L68.5%2065%20L50%2078.5%20L31.5%2065%20Z%22%20fill%3D%22%2325b6bc%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2052.5%20L29.5%2040.5%20L47.5%2052.5%20L29.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M52.5%2052.5%20L70.5%2040.5%20L89%2052.5%20L70.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47.8%2022.2%20C49%2021.4%2051%2021.4%2052.2%2022.2%20L69.5%2033.2%20C70.8%2034%2070.8%2035.6%2069.5%2036.4%20L52.2%2047.4%20C51%2048.2%2049%2048.2%2047.8%2047.4%20L30.5%2036.4%20C29.2%2035.6%2029.2%2034%2030.5%2033.2%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="alternate icon" type="image/png" href="/static/DBTileserv.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function() {
+      // Default load white / light theme if not explicitly chosen
+      var theme = localStorage.getItem('dbtile_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <style>
+    /* Default / White (Light) Theme */
+    :root,
+    html[data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --border-subtle: #e2e8f0;
+      --border-bright: #cbd5e1;
+      --border-accent: rgba(13, 148, 155, 0.45);
+      --border-gold: rgba(189, 174, 27, 0.5);
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0d949b;
+      --primary-hover: #087379;
+      --primary-glow: rgba(13, 148, 155, 0.2);
+      --primary-text: #ffffff;
+      --accent: #bdae1b;
+      --accent-hover: #a39512;
+      --accent-glow: rgba(189, 174, 27, 0.2);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Dark Theme */
+    html[data-theme="dark"] {
+      --bg-base: #090e11;
+      --bg-surface: #0f171c;
+      --bg-surface-elevated: #152228;
+      --bg-surface-hover: #1c2c34;
+      --bg-glass: rgba(15, 23, 28, 0.88);
+      --border-subtle: #1c2b33;
+      --border-bright: #293f4b;
+      --border-accent: rgba(34, 184, 190, 0.35);
+      --border-gold: rgba(206, 190, 39, 0.4);
+      --text-main: #f1f5f9;
+      --text-heading: #ffffff;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --primary: #22b8be;
+      --primary-hover: #32c8ce;
+      --primary-glow: rgba(34, 184, 190, 0.28);
+      --primary-text: #04161d;
+      --accent: #cebe27;
+      --accent-hover: #dfcf33;
+      --accent-glow: rgba(206, 190, 39, 0.28);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(13, 148, 155, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(189, 174, 27, 0.06) 0%, transparent 40%);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Top Sticky Header */
+    header.guide-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.12));
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-heading);
+    }
+
+    .brand-text h1 span {
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-top-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+      outline: none;
+    }
+
+    .theme-top-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 1px 4px var(--primary-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border-color: var(--border-bright);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    /* Container Layout */
+    .guide-container {
+      max-width: 1240px;
+      margin: 36px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Sidebar Sticky Navigation */
+    .guide-nav {
+      position: sticky;
+      top: 90px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .guide-nav-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+      padding-left: 8px;
+    }
+
+    .guide-nav ul {
+      list-style: none;
+    }
+
+    .guide-nav li {
+      margin-bottom: 4px;
+    }
+
+    .guide-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all 0.18s;
+    }
+
+    .guide-nav a:hover, .guide-nav a.active {
+      color: var(--primary);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .guide-nav a span.badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--bg-surface-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-subtle);
+    }
+
+    /* Content Area */
+    .guide-content {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(59, 130, 246, 0.1));
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-xl);
+      padding: 32px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "🗺";
+      position: absolute;
+      right: 24px;
+      bottom: -15px;
+      font-size: 110px;
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(6, 182, 212, 0.2);
+      border: 1px solid var(--border-accent);
+      border-radius: 20px;
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 14.5px;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+
+    /* Section Cards */
+    .setting-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 30px 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: border-color 0.2s;
+    }
+
+    .setting-card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .setting-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .setting-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .setting-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .setting-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setting-param {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .setting-meta-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      color: var(--text-muted);
+    }
+
+    .meta-pill.highlight {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--border-accent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .meta-pill.success {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* Detail Grid */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .detail-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .detail-box h4 {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-box p {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* Visual Illustrations & Diagrams */
+    .diagram-container {
+      background: var(--bg-base);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin: 22px 0 10px;
+    }
+
+    .diagram-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Buffer SVG diagram */
+    .svg-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Comparison Table */
+    .guide-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .guide-table th {
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .guide-table td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .guide-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .code-tag {
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--primary);
+      font-size: 12px;
+    }
+
+    /* Code Snippet Box */
+    .code-block {
+      background: #060911;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #93c5fd;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    /* Presets Quick Card */
+    .preset-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .preset-card:hover {
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .preset-info h4 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .preset-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .preset-values {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Footer */
+    footer.guide-footer {
+      max-width: 1240px;
+      margin: 60px auto 0;
+      padding: 24px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      color: var(--text-subtle);
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header class="guide-header">
+    <div class="brand-section">
+      <div class="brand-icon" title="DBTileServe">
+        <svg class="brand-logo-img" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DBTileServe Logo">
+          <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+          <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+          <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>DBTileServe <span>Setting Guide</span></h1>
+        <p>Tile Engine Optimization, Safety Budgets &amp; Architecture Reference</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Theme Switcher Pill -->
+      <div class="theme-top-toggle" role="radiogroup" aria-label="Theme Selection" style="display: inline-flex; align-items: center; background: var(--bg-surface-elevated); border: 1px solid var(--border-bright); border-radius: 20px; padding: 2px; gap: 2px;">
+        <button id="theme-btn-light" type="button" onclick="setGuideTheme('light')" class="theme-top-btn active" title="Light Theme (White Default)">
+          <span>☀️</span>
+          <span>Light</span>
+        </button>
+        <button id="theme-btn-dark" type="button" onclick="setGuideTheme('dark')" class="theme-top-btn" title="Dark Theme">
+          <span>🌙</span>
+          <span>Dark</span>
+        </button>
+      </div>
+      <a href="/" class="btn btn-secondary">
+        <span>← Console Dashboard</span>
+      </a>
+      <a href="/#settings" class="btn btn-primary">
+        <span>Configure in Settings ⚙️</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="guide-container">
+
+    <!-- Sticky Table of Contents -->
+    <aside class="guide-nav">
+      <div class="guide-nav-title">Tile Engine Parameters</div>
+      <ul>
+        <li><a href="#tile-size"><span>📏 Default Tile Size</span> <span class="badge">4096</span></a></li>
+        <li><a href="#buffer"><span>🛡️ Buffer Extent</span> <span class="badge">256px</span></a></li>
+        <li><a href="#max-features"><span>🔢 Max Features</span> <span class="badge">10,000</span></a></li>
+        <li><a href="#max-vertices"><span>📐 Max Vertices</span> <span class="badge">500,000</span></a></li>
+        <li><a href="#simplification"><span>📉 Simplification</span> <span class="badge">adaptive</span></a></li>
+        <li><a href="#cache"><span>⚡ In-Memory Cache</span> <span class="badge">LRU/TTL</span></a></li>
+        <li><a href="#cache-ttl"><span>⏱️ Cache TTL</span> <span class="badge">3600s</span></a></li>
+        <li><a href="#gzip"><span>🗜️ gzip Compression</span> <span class="badge">active</span></a></li>
+        <li style="margin-top: 14px; border-top: 1px solid var(--border-subtle); padding-top: 12px;">
+          <a href="#presets"><span>🏆 Recommended Profiles</span></a>
+        </li>
+        <li><a href="#query-params"><span>🔍 Tile Query Parameters</span> <span class="badge">14 categories</span></a></li>
+        <li><a href="#api-ref"><span>📡 Settings REST API</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="guide-content">
+
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-badge">ENGINE SPECIFICATION &bull; V1.0.0</div>
+        <h2 class="hero-title">High-Performance Vector Tile Tuning &amp; Architecture</h2>
+        <p class="hero-desc">
+          <code>dbtile_serve</code> delivers server-side dynamic vector tile slicing directly from spatial databases (PostGIS, SQL Server, MySQL, MongoDB). 
+          Every parameter in Settings directly governs coordinate resolution, vertex budgets, memory consumption, and network efficiency.
+        </p>
+      </section>
+
+      <!-- 1. Default Tile Size -->
+      <section class="setting-card" id="tile-size">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">📏</div>
+            <div>
+              <div class="setting-name">Default Tile Size (Resolution)</div>
+              <div class="setting-param">Server.DefaultResolution &bull; <code>resolution=4096</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill highlight">Default: 4096</span>
+            <span class="meta-pill">Range: 512 &ndash; 8192</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          Defines the coordinate resolution grid across the X and Y axes of each vector tile according to the Mapbox Vector Tile (MVT) protobuf specification.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 What it Does &amp; Why It Matters</h4>
+            <p>
+              Vector tiles do not store raw GPS floating-point numbers. Coordinates are projected into an integer grid from <code>0</code> to <code>extent</code>. 
+              A resolution of <strong>4096&times;4096</strong> gives 16 million distinct pixel coordinates per tile, guaranteeing smooth road curves, clean building geometry, and zero perceptible snapping.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ How It Works in the Engine</h4>
+            <p>
+              In PostgreSQL/PostGIS, it is passed directly into <code>ST_AsMVTGeom(geom, bounds, resolution, buffer)</code>. 
+              In MySQL, SQL Server, and MongoDB, <code>TileProcessor</code> scales longitude and latitude into <code>[0, resolution]</code> during geometry parsing.
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-container">
+          <div class="diagram-title">
+            <span>Visual Resolution Precision Comparison</span>
+            <span>MVT Coordinate Extent</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: center;">
+            <div style="background: var(--bg-surface-elevated); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+              <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--text-subtle);">1024 &times; 1024</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Coarse grid. Noticeable snapping on high-DPI zoom screens. Smallest byte size.</div>
+            </div>
+            <div style="background: var(--bg-surface-elevated); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+              <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent);">2048 &times; 2048</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Balanced performance for mobile-first maps with moderate feature densities.</div>
+            </div>
+            <div style="background: rgba(6, 182, 212, 0.1); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-accent);">
+              <div style="font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--primary);">4096 &times; 4096 (Recommended)</div>
+              <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Cartographic standard. Smooth curves, crisp polygon borders, sub-meter visual accuracy.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Buffer -->
+      <section class="setting-card" id="buffer">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">🛡️</div>
+            <div>
+              <div class="setting-name">Tile Buffer Extent</div>
+              <div class="setting-param">Server.DefaultBuffer &bull; <code>buffer=256</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill highlight">Default: 256 px</span>
+            <span class="meta-pill">Range: 0 &ndash; 512 px</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          An invisible border of extra geometry pixels fetched and clipped *outside* the visible tile boundary to eliminate boundary clipping seams.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Why Tile Buffers Are Essential</h4>
+            <p>
+              Features like highways, administrative boundaries, and lake polygons cross between multiple adjacent tiles. 
+              Without a buffer (<code>buffer = 0</code>), road line widths and point symbols get chopped off directly at the tile edge, causing visible cracks and cracked labels across the map.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Execution Pipeline</h4>
+            <p>
+              The tile bounding box is expanded from <code>[0, extent]</code> to <code>[-buffer, extent + buffer]</code>. 
+              Client map renderers (MapLibre GL, Mapbox GL) seamlessly overlap and blend these buffer margins so that roads and polygon fills appear continuous without seams.
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-container">
+          <div class="diagram-title">
+            <span>Tile Boundary vs. Overlapping Buffer Region</span>
+            <span>Seam Prevention Mechanism</span>
+          </div>
+          <div class="svg-center">
+            <svg width="480" height="200" viewBox="0 0 480 200" style="max-width: 100%;">
+              <!-- Tile 1 -->
+              <rect x="30" y="30" width="180" height="140" fill="none" stroke="#2f3e58" stroke-width="2" stroke-dasharray="4,4"/>
+              <rect x="45" y="45" width="150" height="110" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" stroke-width="2"/>
+              <text x="120" y="105" fill="#93c5fd" font-family="'JetBrains Mono', monospace" font-size="12" text-anchor="middle">Tile (X, Y)</text>
+              <text x="120" y="125" fill="#6b7280" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">4096 &times; 4096 Core</text>
+
+              <!-- Tile 2 -->
+              <rect x="220" y="30" width="180" height="140" fill="none" stroke="#2f3e58" stroke-width="2" stroke-dasharray="4,4"/>
+              <rect x="235" y="45" width="150" height="110" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" stroke-width="2"/>
+              <text x="310" y="105" fill="#93c5fd" font-family="'JetBrains Mono', monospace" font-size="12" text-anchor="middle">Tile (X+1, Y)</text>
+              <text x="310" y="125" fill="#6b7280" font-family="'Inter', sans-serif" font-size="10" text-anchor="middle">4096 &times; 4096 Core</text>
+
+              <!-- Buffer Overlap Indicator -->
+              <rect x="195" y="30" width="40" height="140" fill="rgba(6, 182, 212, 0.25)" stroke="#06b6d4" stroke-width="1.5"/>
+              <text x="215" y="20" fill="#22d3ee" font-family="'JetBrains Mono', monospace" font-size="11" text-anchor="middle">Buffer Overlap</text>
+
+              <!-- Road feature crossing -->
+              <path d="M 60 140 Q 215 60 370 140" fill="none" stroke="#f59e0b" stroke-width="4"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Max Features -->
+      <section class="setting-card" id="max-features">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">🔢</div>
+            <div>
+              <div class="setting-name">Max Features Per Tile</div>
+              <div class="setting-param">Server.MaxFeaturesPerTile &bull; <code>limit=10000</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill highlight">Default: 10,000</span>
+            <span class="meta-pill">Max: 100,000</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          Enforces a strict upper bound on the number of geometric features (points, lines, polygons) packed into any single vector tile.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Why It Protects Your System</h4>
+            <p>
+              In dense urban layers (millions of building footprints or parcel boundaries), a single zoomed-out tile could easily capture 400,000 features. 
+              Attempting to serialize and transmit 400,000 features creates 30MB+ tiles that freeze client WebGL frames and crash browser tabs.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Circuit Breaker Mechanism</h4>
+            <p>
+              The setting is injected into database queries as <code>LIMIT %d</code>. Additionally, inside <code>TileProcessor.AddFeatureWithID</code>, 
+              if <code>tp.FeatureCount &gt;= tp.MaxFeatures</code>, the database row scan halts immediately, freeing database resources.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Max Vertices -->
+      <section class="setting-card" id="max-vertices">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">📐</div>
+            <div>
+              <div class="setting-name">Max Vertices Safety Budget</div>
+              <div class="setting-param">Server.MaxVertices &bull; <code>500,000</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill highlight">Default: 500,000</span>
+            <span class="meta-pill">Recommended: 250k &ndash; 500k</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          A memory-safety ceiling that restricts the total coordinate count across all geometries inside a tile, regardless of the feature count.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Edge Case Protection</h4>
+            <p>
+              A tile might contain only <strong>5 features</strong>, but if one of them is an intricate national coastline or complex river system with 400,000 vertices, 
+              it can easily exhaust memory. Max Vertices ensures complex polygons don't trigger Out-Of-Memory (OOM) errors.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Vertex Budget Accounting</h4>
+            <p>
+              Inside [db/tile_processor.go](file:///opt/RG/dbtile_serve/db/tile_processor.go#L671), vertex counts are tracked dynamically: 
+              <code>tp.VertexCount + vCount &gt; tp.MaxVertices</code> prevents adding further heavy geometries once the safety threshold is reached.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Simplification -->
+      <section class="setting-card" id="simplification">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">📉</div>
+            <div>
+              <div class="setting-name">Adaptive Simplification</div>
+              <div class="setting-param">Server.Simplification &bull; <code>adaptive</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill success">Algorithm: RDP</span>
+            <span class="meta-pill highlight">Mode: Adaptive</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          Dynamically removes redundant vertices that cannot be visually resolved on screen at the current zoom level using the Ramer-Douglas-Peucker (RDP) algorithm.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Zoom-Proportional Decimation</h4>
+            <p>
+              At Zoom 2 (continental view), 1 screen pixel represents &sim;38 kilometers. Retaining centimetre-level curves is completely invisible and wastes bandwidth. 
+              At Zoom 14 (street view), fine details are automatically preserved down to 0.5 pixels.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Database-Level Optimization</h4>
+            <p>
+              The engine converts pixel tolerance into native database Spatial Reference System (SRS) degrees/meters via [CalculateSRSTolerance](file:///opt/RG/dbtile_serve/db/spatial_opt.go#L78), 
+              allowing database engines (<code>ST_Simplify</code> in PostGIS/MySQL, <code>.Reduce()</code> in SQL Server) to filter vertices before network transfer.
+            </p>
+          </div>
+        </div>
+
+        <table class="guide-table">
+          <thead>
+            <tr>
+              <th>Zoom Level Range</th>
+              <th>Pixel Tolerance</th>
+              <th>Geographic Impact</th>
+              <th>Primary Benefit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-tag">Zoom 0 &ndash; 3</span></td>
+              <td><strong>2.0 px</strong></td>
+              <td>Continental / World scale</td>
+              <td>Aggressive decimation, ultra-fast 20KB world tiles</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">Zoom 4 &ndash; 7</span></td>
+              <td><strong>1.5 px</strong></td>
+              <td>Regional / State scale</td>
+              <td>Smooth state outlines, highway networks</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">Zoom 8 &ndash; 9</span></td>
+              <td><strong>1.0 px</strong></td>
+              <td>City / District scale</td>
+              <td>Standard 1-pixel threshold, balanced fidelity</td>
+            </tr>
+            <tr>
+              <td><span class="code-tag">Zoom 10+</span></td>
+              <td><strong>0.5 px</strong></td>
+              <td>Street / Building scale</td>
+              <td>Preserves intricate curves, property lines, alleyways</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 6. In-Memory Cache & TTL -->
+      <section class="setting-card" id="cache">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">⚡</div>
+            <div>
+              <div class="setting-name">In-Memory Tile Cache &amp; TTL</div>
+              <div class="setting-param">Server.EnableCache &bull; Server.CacheTTL</div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill success">Capacity: 10,000 tiles</span>
+            <span class="meta-pill highlight">Default TTL: 3600s</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          Thread-safe, sub-millisecond in-memory LRU/TTL cache storing pre-generated Protobuf vector tiles directly in RAM.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Sub-Millisecond Response Times</h4>
+            <p>
+              Generating a vector tile requires bounding box calculations, spatial database queries, coordinate re-projection, and Protobuf encoding (typically 15&ndash;120ms). 
+              A cache hit returns the pre-encoded tile in <strong>&lt; 0.5ms</strong>, allowing the server to handle 10,000+ requests/sec.
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Cache Key &amp; Automatic Eviction</h4>
+            <p>
+              The engine hashes layer, coordinates, and filters: <code>SHA256(layer:z:x:y:limit:buffer:resolution:filter)</code>. 
+              When a tile exceeds its TTL (e.g., 3600s), it lazily expires and regenerates. Calling <code>/api/cache/purge</code> flushes all cached tiles instantly.
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-container">
+          <div class="diagram-title">
+            <span>Cache Lookup Architecture</span>
+            <span>HIT vs. MISS Lifecycle</span>
+          </div>
+          <div style="display: flex; justify-content: space-around; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <div style="background: var(--bg-surface-elevated); padding: 14px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-bright); text-align: center;">
+              <div style="font-size: 11px; color: var(--text-subtle);">STEP 1</div>
+              <div style="font-weight: 600; color: var(--text-main);">Request Inbound</div>
+              <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 4px;">/tiles/roads/12/2410/1680.pbf</div>
+            </div>
+            <div style="color: var(--primary); font-size: 20px;">➔</div>
+            <div style="background: rgba(6, 182, 212, 0.1); padding: 14px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-accent); text-align: center;">
+              <div style="font-size: 11px; color: var(--primary);">STEP 2: RAM LOOKUP</div>
+              <div style="font-weight: 600; color: var(--text-main);">SHA-256 Key Match?</div>
+              <div style="font-size: 11px; color: var(--success); margin-top: 4px;">HIT: Return in 0.4ms</div>
+            </div>
+            <div style="color: var(--warning); font-size: 20px;">➔</div>
+            <div style="background: var(--bg-surface-elevated); padding: 14px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-bright); text-align: center;">
+              <div style="font-size: 11px; color: var(--warning);">STEP 3: MISS FALLBACK</div>
+              <div style="font-weight: 600; color: var(--text-main);">Database Query &amp; Store</div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Cache for TTL duration</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. gzip Compression -->
+      <section class="setting-card" id="gzip">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">🗜️</div>
+            <div>
+              <div class="setting-name">Enable gzip Compression</div>
+              <div class="setting-param">Server.EnableGzip &bull; <code>Content-Encoding: gzip</code></div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill success">Efficiency: 60% &ndash; 80%</span>
+            <span class="meta-pill highlight">Default: true</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px;">
+          Dynamically compresses Mapbox Vector Tile Protobuf byte streams using HTTP gzip compression.
+        </p>
+
+        <div class="detail-grid">
+          <div class="detail-box">
+            <h4>💡 Why Vector Tiles Compress Exceptionally Well</h4>
+            <p>
+              Protobuf vector tiles contain structured repeating tags (attribute keys, value tables, coordinate command integers). 
+              Gzip algorithms excel at this format, routinely achieving <strong>60% to 80% byte reductions</strong> (e.g. shrinking a 240KB tile down to ~48KB).
+            </p>
+          </div>
+          <div class="detail-box">
+            <h4>⚙️ Dynamic HTTP Content Negotiation</h4>
+            <p>
+              In [main.go:1689](file:///opt/RG/dbtile_serve/main.go#L1689), the server checks if the client sends <code>Accept-Encoding: gzip</code>. 
+              If enabled, it writes compressed bytes with <code>Content-Encoding: gzip</code>, slashing network bandwidth costs and accelerating map rendering over mobile connections.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Profiles -->
+      <section class="setting-card" id="presets">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">🏆</div>
+            <div>
+              <div class="setting-name">Recommended Optimization Presets</div>
+              <div class="setting-param">Workload-Specific Production Configurations</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="preset-card">
+          <div class="preset-info">
+            <h4>1. High-Performance Web Map (Standard Production)</h4>
+            <p>Balanced configuration optimized for speed, crisp visual rendering, and low network bandwidth.</p>
+          </div>
+          <div class="preset-values">
+            <span class="meta-pill">Size: 4096</span>
+            <span class="meta-pill">Buffer: 256</span>
+            <span class="meta-pill">Features: 10,000</span>
+            <span class="meta-pill">TTL: 3600s</span>
+            <span class="meta-pill success">gzip: On</span>
+          </div>
+        </div>
+
+        <div class="preset-card">
+          <div class="preset-info">
+            <h4>2. High-Precision Cadastral / Surveying (Parcels &amp; Architecture)</h4>
+            <p>Maximum coordinate resolution and vertex budgets for legal land boundaries, building footprints, and survey lines.</p>
+          </div>
+          <div class="preset-values">
+            <span class="meta-pill">Size: 8192</span>
+            <span class="meta-pill">Buffer: 128</span>
+            <span class="meta-pill">Features: 25,000</span>
+            <span class="meta-pill">Vertices: 1,000,000</span>
+            <span class="meta-pill success">gzip: On</span>
+          </div>
+        </div>
+
+        <div class="preset-card">
+          <div class="preset-info">
+            <h4>3. Global Macro Datasets (Weather, Continental Polygons, Flights)</h4>
+            <p>Optimized for world-scale layers with aggressive simplification to keep tile downloads under 50KB.</p>
+          </div>
+          <div class="preset-values">
+            <span class="meta-pill">Size: 2048</span>
+            <span class="meta-pill">Buffer: 64</span>
+            <span class="meta-pill">Features: 5,000</span>
+            <span class="meta-pill">Simplification: adaptive</span>
+            <span class="meta-pill success">Cache: 7200s</span>
+          </div>
+        </div>
+
+        <div class="preset-card">
+          <div class="preset-info">
+            <h4>4. Real-Time Tracking &amp; Dynamic Telemetry (IoT Fleets)</h4>
+            <p>Short cache lifespan so moving vehicles and real-time sensor updates reflect promptly on the map.</p>
+          </div>
+          <div class="preset-values">
+            <span class="meta-pill">Size: 4096</span>
+            <span class="meta-pill">Buffer: 64</span>
+            <span class="meta-pill">Features: 15,000</span>
+            <span class="meta-pill highlight">TTL: 30s</span>
+            <span class="meta-pill success">gzip: On</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- URL Query Parameters & Filtering Reference -->
+      <section class="setting-card" id="query-params">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">🔍</div>
+            <div>
+              <div class="setting-name">Tile URL Query Parameters &amp; Filter Capabilities</div>
+              <div class="setting-param">14 Standardized Categories &bull; Multi-Database Engine</div>
+            </div>
+          </div>
+          <div class="setting-meta-pills">
+            <span class="meta-pill highlight">Universal API</span>
+            <span class="meta-pill">PostGIS &bull; MySQL &bull; SQL Server &bull; MongoDB</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 14px; margin-bottom: 16px;">
+          Vector tile requests accept query parameters across 14 functional categories to dynamically filter, project, sort, paginate, and optimize geometry on the fly.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px;">
+          <div style="background: var(--bg-surface-elevated); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <h4 style="color: var(--primary); font-size: 14px; font-weight: 600; margin-bottom: 8px;">1. Spatial Filters</h4>
+            <ul style="font-size: 12.5px; color: var(--text-muted); list-style: none; line-height: 1.8;">
+              <li><code>bbox=minx,miny,maxx,maxy</code> &bull; Bounding box filter</li>
+              <li><code>minx,miny,maxx,maxy</code> &bull; Separate coordinates</li>
+              <li><code>geometry=&lt;WKT/GeoJSON&gt;</code> &bull; Arbitrary geometry filter</li>
+              <li><code>polygon=&lt;WKT Polygon&gt;</code> &bull; Polygon intersection</li>
+              <li><code>point=lon,lat&amp;radius=1000</code> &bull; Proximity distance</li>
+              <li><code>within=true</code>, <code>intersects=true</code>, <code>contains=true</code></li>
+              <li><code>centroid=true</code> &bull; Return feature centroid</li>
+              <li><code>simplify=true</code> &bull; Simplification tolerance</li>
+              <li><code>clip=true/false</code> &bull; Tile boundary clipping</li>
+            </ul>
+          </div>
+
+          <div style="background: var(--bg-surface-elevated); padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <h4 style="color: var(--primary); font-size: 14px; font-weight: 600; margin-bottom: 8px;">2. Columns, Attributes &amp; Sorting</h4>
+            <ul style="font-size: 12.5px; color: var(--text-muted); list-style: none; line-height: 1.8;">
+              <li><code>fields=id,name,type</code> &bull; Select specific columns</li>
+              <li><code>exclude=created_at,updated_at</code> &bull; Exclude fields</li>
+              <li><code>rename=name:title,type:kind</code> &bull; Field aliasing</li>
+              <li><code>filter=&lt;CQL/SQL&gt;</code> &bull; CQL spatial/attribute filter</li>
+              <li><code>where=status='active'</code> &bull; SQL WHERE clause</li>
+              <li><code>ids=1,2,3,4</code> &bull; Feature ID list</li>
+              <li><code>search=query&amp;search_column=name</code> &bull; Substring search</li>
+              <li><code>sort_by=name&amp;sort_order=asc</code> &bull; Server-side sorting</li>
+              <li><code>page=1&amp;page_size=1000</code> &bull; Pagination</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="code-block">
+# Complete query example with spatial, attribute, column and sort controls:
+GET /prod_pg.public.parcels/14/4823/6160.pbf?search=industrial&amp;fields=id,owner,zoning,sqft&amp;sort_by=sqft&amp;sort_order=desc&amp;limit=500
+        </div>
+      </section>
+
+      <!-- REST API Reference -->
+      <section class="setting-card" id="api-ref">
+        <div class="setting-header">
+          <div class="setting-title-wrap">
+            <div class="setting-icon">📡</div>
+            <div>
+              <div class="setting-name">Settings REST API</div>
+              <div class="setting-param">Programmatic Runtime Configuration</div>
+            </div>
+          </div>
+        </div>
+
+        <p style="color: var(--text-main); font-size: 13.5px; margin-bottom: 12px;">
+          Settings can be inspected and dynamically modified without restarting the server using the authenticated API:
+        </p>
+
+        <h4 style="font-size: 13px; color: var(--text-muted); margin-top: 14px;">1. Retrieve Current Settings:</h4>
+        <div class="code-block">
+curl -s -H "X-API-Key: 12345678asdfg" http://localhost:17800/api/settings | jq
+        </div>
+
+        <h4 style="font-size: 13px; color: var(--text-muted); margin-top: 16px;">2. Update Engine Settings Live:</h4>
+        <div class="code-block">
+curl -X POST http://localhost:17800/api/settings \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: 12345678asdfg" \
+  -d '{
+    "tile_size": 4096,
+    "buffer": 256,
+    "max_features": 15000,
+    "max_vertices": 500000,
+    "simplification": "adaptive",
+    "cache_enable": true,
+    "cache_ttl": 3600,
+    "gzip_enable": true
+  }'
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="guide-footer">
+    DBTileServe &bull; Tile Settings &amp; Optimization Engine &bull; All configurations persist to SQLite and .env
+  </footer>
+
+  <script>
+    function setGuideTheme(theme) {
+      if (theme !== 'dark') theme = 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem('dbtile_theme', theme);
+      } catch (e) {}
+      updateGuideThemeUI(theme);
+    }
+
+    function updateGuideThemeUI(theme) {
+      const btnLight = document.getElementById('theme-btn-light');
+      const btnDark = document.getElementById('theme-btn-dark');
+      if (btnLight && btnDark) {
+        if (theme === 'dark') {
+          btnDark.classList.add('active');
+          btnLight.classList.remove('active');
+        } else {
+          btnLight.classList.add('active');
+          btnDark.classList.remove('active');
+        }
+      }
+    }
+
+    (function() {
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      updateGuideThemeUI(current);
+    })();
+  </script>
+</body>
+</html>

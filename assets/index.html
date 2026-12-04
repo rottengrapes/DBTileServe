@@ -1,0 +1,4853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBTileServe - Tile Server Console</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2214%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23c8ad25%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M50%2026.5%20L68.5%2037.5%20L50%2049%20L31.5%2037.5%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3Cpath%20d%3D%22M50%2054%20L68.5%2065%20L50%2078.5%20L31.5%2065%20Z%22%20fill%3D%22%2325b6bc%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M11%2052.5%20L29.5%2040.5%20L47.5%2052.5%20L29.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M52.5%2052.5%20L70.5%2040.5%20L89%2052.5%20L70.5%2064.5%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%2325b6bc%22%20stroke-width%3D%224.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M47.8%2022.2%20C49%2021.4%2051%2021.4%2052.2%2022.2%20L69.5%2033.2%20C70.8%2034%2070.8%2035.6%2069.5%2036.4%20L52.2%2047.4%20C51%2048.2%2049%2048.2%2047.8%2047.4%20L30.5%2036.4%20C29.2%2035.6%2029.2%2034%2030.5%2033.2%20Z%22%20fill%3D%22%2325b6bc%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="alternate icon" type="image/png" href="/static/DBTileserv.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css" />
+  <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+  <script>
+    (function() {
+      // Default load white / light theme if not explicitly chosen
+      var theme = localStorage.getItem('dbtile_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+    window.DBTILE_API_KEY = "{{ .ApiKey }}";
+    window.DBTILE_USERNAME = "{{ .Username }}";
+  </script>
+
+  <style>
+    /* Default / White (Light) Theme */
+    :root,
+    html[data-theme="light"] {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-glass: rgba(255, 255, 255, 0.94);
+      --border-subtle: #e2e8f0;
+      --border-bright: #cbd5e1;
+      --border-accent: rgba(13, 148, 155, 0.45);
+      --border-gold: rgba(189, 174, 27, 0.5);
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0d949b;
+      --primary-hover: #087379;
+      --primary-glow: rgba(13, 148, 155, 0.2);
+      --primary-text: #ffffff;
+      --accent: #bdae1b;
+      --accent-hover: #a39512;
+      --accent-glow: rgba(189, 174, 27, 0.2);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --db-pg: #2563eb;
+      --db-mysql: #0284c7;
+      --db-mongo: #059669;
+      --db-sqlserver: #dc2626;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --table-header-bg: #f8fafc;
+      --table-row-hover: #f1f5f9;
+      --code-pill-bg: rgba(13, 148, 155, 0.08);
+      --code-pill-color: #0d949b;
+      --modal-backdrop: rgba(15, 23, 42, 0.5);
+    }
+
+    /* Dark Theme */
+    html[data-theme="dark"] {
+      --bg-base: #090e11;
+      --bg-surface: #0f171c;
+      --bg-surface-elevated: #152228;
+      --bg-surface-hover: #1c2c34;
+      --bg-glass: rgba(15, 23, 28, 0.88);
+      --border-subtle: #1c2b33;
+      --border-bright: #293f4b;
+      --border-accent: rgba(34, 184, 190, 0.35);
+      --border-gold: rgba(206, 190, 39, 0.4);
+      --text-main: #f1f5f9;
+      --text-heading: #ffffff;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --primary: #22b8be;
+      --primary-hover: #32c8ce;
+      --primary-glow: rgba(34, 184, 190, 0.28);
+      --primary-text: #04161d;
+      --accent: #cebe27;
+      --accent-hover: #dfcf33;
+      --accent-glow: rgba(206, 190, 39, 0.28);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --db-pg: #336791;
+      --db-mysql: #00758f;
+      --db-mongo: #00ed64;
+      --db-sqlserver: #cc292b;
+      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --table-header-bg: rgba(255, 255, 255, 0.02);
+      --table-row-hover: rgba(255, 255, 255, 0.02);
+      --code-pill-bg: rgba(34, 184, 190, 0.08);
+      --code-pill-color: #32c8ce;
+      --modal-backdrop: rgba(0, 0, 0, 0.75);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+    /* Top Navigation Header */
+    header {
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 50;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--primary), var(--accent));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.12));
+      transition: var(--transition);
+    }
+
+    .brand:hover .brand-icon {
+      transform: scale(1.05);
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title span {
+      color: var(--primary);
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Theme Toggle Switcher */
+    .theme-switch-wrapper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-toggle-option {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+      outline: none;
+      user-select: none;
+    }
+
+    .theme-toggle-option:hover {
+      color: var(--text-heading);
+    }
+
+    .theme-toggle-option.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      box-shadow: 0 1px 4px var(--primary-glow);
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Main Layout */
+    .app-layout {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 54px);
+      overflow: hidden;
+    }
+
+    /* Sidebar Navigation */
+    nav.sidebar {
+      width: 210px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .nav-section {
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      padding: 6px 10px 4px 10px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-icon {
+      font-size: 15px;
+      width: 18px;
+      text-align: center;
+      opacity: 0.85;
+    }
+
+    .nav-item:hover {
+      color: var(--text-heading);
+      background: var(--bg-surface-hover);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: rgba(34, 184, 190, 0.12);
+      font-weight: 600;
+      border-left: 3px solid var(--accent);
+    }
+
+    .nav-item.active .nav-icon {
+      opacity: 1;
+    }
+
+    .nav-counter {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active .nav-counter {
+      background: var(--primary-glow);
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Content Area */
+    main.content-area {
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      position: relative;
+    }
+
+    /* Base View Panels: Scrollable across all pages */
+    .view-panel {
+      display: none;
+      height: 100%;
+      max-height: 100%;
+      padding: 24px 28px 48px 28px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Page-Specific Scrollable Styling & Bottom Spacing */
+
+    /* 1. Dashboard View */
+    #view-dashboard .card-box {
+      margin-bottom: 32px;
+    }
+
+    /* 2. Connections View */
+    #view-connections .connections-grid {
+      margin-bottom: 32px;
+    }
+
+    /* 3. Layers View */
+    #view-layers .card-box {
+      margin-bottom: 32px;
+    }
+    #view-layers .table-responsive {
+      overflow-x: auto;
+      min-height: 240px;
+    }
+    #view-layers table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg-surface-elevated);
+      box-shadow: 0 1px 0 var(--border-subtle);
+    }
+
+    /* 4. Map View: Interactive canvas with responsive scroll fallback */
+    .view-panel#view-map {
+      padding: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .view-panel#view-map.active {
+      display: flex;
+      flex-direction: column;
+    }
+    .view-panel#view-map .map-preview-container {
+      height: 100%;
+      min-height: 520px;
+    }
+
+    /* 5. Tile URLs View */
+    #view-tile-urls .card-box {
+      margin-bottom: 32px;
+    }
+
+    /* 6. Cache & Performance View */
+    #view-cache .card-box {
+      margin-bottom: 32px;
+    }
+
+    /* 7. Settings View */
+    #view-settings .card-box {
+      margin-bottom: 24px;
+    }
+    #view-settings > div[style*="max-width"] {
+      margin-bottom: 32px;
+    }
+
+    /* Page Header */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      flex-shrink: 0;
+    }
+
+    .panel-title-area h2 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-heading);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title-area p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      outline: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      border-color: var(--border-bright);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-surface-hover);
+      border-color: #4b5563;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* 1. Dashboard Stat Cards */
+    .stats-row {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .stats-row-top {
+      grid-template-columns: repeat(2, 1fr);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .stats-row-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Database Types Bar Graph */
+    .db-chart-columns-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 16px;
+      min-height: 220px;
+      padding: 24px 20px 0 20px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      border-bottom: 2px solid var(--border-bright);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .db-chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      min-width: 80px;
+      max-width: 140px;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .db-chart-bar-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-heading);
+      background: var(--bg-surface-elevated);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      border: 1px solid var(--border-bright);
+    }
+
+    .db-chart-bar-pillar {
+      width: 100%;
+      max-width: 56px;
+      border-radius: 8px 8px 0 0;
+      transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s;
+      cursor: pointer;
+    }
+
+    .db-chart-bar-pillar:hover {
+      transform: scaleY(1.04);
+      filter: brightness(1.2);
+    }
+
+    .db-chart-col-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding-top: 10px;
+      padding-bottom: 12px;
+      text-align: center;
+    }
+
+    .db-chart-col-icon {
+      font-size: 20px;
+    }
+
+    .db-chart-col-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .db-bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .db-bar-item {
+      display: grid;
+      grid-template-columns: 140px 1fr 100px;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      transition: var(--transition);
+    }
+
+    .db-bar-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-subtle);
+    }
+
+    .db-bar-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .db-bar-item-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .db-bar-item-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .db-bar-item-stats {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .db-bar-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .db-bar-item-stats {
+        text-align: left;
+      }
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-bright);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-heading);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .stat-subtext {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: transparent;
+    }
+    .stat-card.c-cyan::after { background: var(--primary); }
+    .stat-card.c-blue::after { background: var(--accent); }
+    .stat-card.c-purple::after { background: #a855f7; }
+    .stat-card.c-emerald::after { background: var(--success); }
+    .stat-card.c-amber::after { background: var(--warning); }
+
+    /* Tables & Boxes */
+    .card-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .card-box-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-box-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: var(--table-header-bg);
+      padding: 11px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.data-table td {
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.data-table tr:hover td {
+      background: var(--table-row-hover);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2.5px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-postgres { background: rgba(51, 103, 145, 0.2); color: #60a5fa; border: 1px solid rgba(51, 103, 145, 0.4); }
+    .badge-mysql { background: rgba(0, 117, 143, 0.2); color: #38bdf8; border: 1px solid rgba(0, 117, 143, 0.4); }
+    .badge-sqlserver { background: rgba(204, 41, 43, 0.2); color: #f87171; border: 1px solid rgba(204, 41, 43, 0.4); }
+    .badge-mongodb { background: rgba(0, 237, 100, 0.15); color: #4ade80; border: 1px solid rgba(0, 237, 100, 0.3); }
+
+    .badge-point { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .badge-line { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-polygon { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .badge-status-active {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .badge-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .dur-fast { color: #34d399; font-weight: 600; font-family: var(--font-mono); }
+    .dur-medium { color: #38bdf8; font-weight: 600; font-family: var(--font-mono); }
+    .dur-slow { color: #fbbf24; font-weight: 600; font-family: var(--font-mono); }
+
+    /* 2. Connections Grid */
+    .connections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .conn-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: var(--transition);
+    }
+
+    .conn-card:hover {
+      border-color: var(--border-bright);
+      box-shadow: var(--card-shadow);
+    }
+
+    .conn-type-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .conn-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-heading);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .conn-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .conn-status-live {
+      color: #34d399;
+    }
+
+    .conn-status-offline {
+      color: #f87171;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+      animation: pulseLive 2s infinite ease-in-out;
+    }
+
+    .dot-offline {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f87171;
+      box-shadow: 0 0 6px rgba(248, 113, 113, 0.4);
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+
+    .conn-card-offline {
+      border-color: rgba(248, 113, 113, 0.25);
+      background: rgba(239, 68, 68, 0.02);
+    }
+
+    .status-offline-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    .conn-source-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .conn-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 4. Map Preview Layout */
+    .map-preview-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    .map-top-bar {
+      height: 48px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .map-top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .select-control {
+      background: var(--bg-surface-elevated);
+      color: var(--text-heading);
+      border: 1px solid var(--border-bright);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-control:focus {
+      border-color: var(--primary);
+    }
+
+    .map-view-body {
+      flex: 1;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* Map View Tile URL Bar */
+    .map-tile-url-bar {
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 9;
+    }
+
+    .tile-url-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .tile-url-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .tile-url-code-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #38bdf8;
+      background: rgba(6, 182, 212, 0.08);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all;
+      cursor: pointer;
+      transition: var(--transition);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tile-url-code-pill:hover {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: var(--primary);
+      color: #22d3ee;
+    }
+
+    .tile-url-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #map-container {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-base);
+      width: 100%;
+      height: 100%;
+    }
+
+    .ol-viewport {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* OpenLayers Custom Dark Theme Controls */
+    .ol-control button {
+      background-color: var(--bg-surface-elevated) !important;
+      color: var(--text-main) !important;
+      border: 1px solid var(--border-bright) !important;
+      border-radius: var(--radius-sm) !important;
+      font-weight: 700 !important;
+      cursor: pointer !important;
+      transition: var(--transition) !important;
+    }
+    .ol-control button:hover {
+      background-color: var(--bg-surface-hover) !important;
+      color: var(--primary) !important;
+      border-color: var(--primary) !important;
+    }
+    .ol-zoom {
+      top: 14px !important;
+      left: 14px !important;
+      background: transparent !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+      z-index: 10 !important;
+    }
+    .ol-zoom button {
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 28px !important;
+      font-size: 16px !important;
+    }
+    .ol-attribution {
+      background: rgba(17, 24, 39, 0.85) !important;
+      backdrop-filter: blur(4px) !important;
+      border-radius: 4px !important;
+      padding: 2px 8px !important;
+      bottom: 6px !important;
+      right: 6px !important;
+      font-size: 11px !important;
+      color: var(--text-subtle) !important;
+    }
+    .ol-attribution a {
+      color: var(--primary) !important;
+      text-decoration: none !important;
+    }
+
+    /* OpenLayers Feature Popup */
+    .ol-popup {
+      position: absolute;
+      background: var(--bg-surface);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border-bright);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      bottom: 12px;
+      left: -50px;
+      min-width: 220px;
+      max-width: 320px;
+      z-index: 1000;
+      color: var(--text-main);
+      display: none;
+    }
+    .ol-popup:after, .ol-popup:before {
+      top: 100%;
+      border: solid transparent;
+      content: " ";
+      height: 0;
+      width: 0;
+      position: absolute;
+      pointer-events: none;
+    }
+    .ol-popup:after {
+      border-top-color: var(--bg-surface);
+      border-width: 8px;
+      left: 48px;
+      margin-left: -8px;
+    }
+    .ol-popup:before {
+      border-top-color: var(--border-bright);
+      border-width: 9px;
+      left: 48px;
+      margin-left: -9px;
+    }
+    .ol-popup-closer {
+      text-decoration: none;
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      color: var(--text-subtle);
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .ol-popup-closer:hover {
+      color: var(--danger);
+    }
+
+    /* Floating Layer Metadata Badge on Map */
+    .map-layer-meta-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      z-index: 20;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .map-layer-meta-hud .meta-item {
+      display: flex;
+      gap: 10px;
+    }
+
+    .map-layer-meta-hud .meta-label {
+      color: var(--text-muted);
+      width: 70px;
+    }
+
+    .map-layer-meta-hud .meta-val {
+      color: var(--text-heading);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+
+    .info-row,
+    .inspector-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .info-row .label,
+    .inspector-row .label {
+      color: var(--text-muted);
+    }
+
+    .info-row .val,
+    .inspector-row .val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .map-bottom-bar {
+      height: 36px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .map-status-pill {
+      font-family: var(--font-mono);
+      color: var(--text-heading);
+      font-weight: 600;
+    }
+
+    /* Modal Styling */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-heading);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text-heading); }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      background: var(--bg-surface-elevated);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* URL & Code Showcase */
+    .url-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .url-text {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--primary);
+      word-break: break-all;
+    }
+
+    .code-block {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* 6. Performance Bars */
+    .perf-bar-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .perf-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .perf-bar-bg {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      margin: 0 16px;
+      overflow: hidden;
+    }
+
+    .perf-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--primary);
+    }
+
+    /* Settings Form */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 600px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-heading);
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-surface-elevated);
+      color: var(--text-heading);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--primary);
+      border: 1px solid var(--border-bright);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand" onclick="switchTab('dashboard')">
+      <div class="brand-icon" title="DBTileServe">
+        <svg class="brand-logo-img" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DBTileServe Logo">
+          <rect x="3" y="3" width="94" height="94" rx="14" fill="#ffffff" stroke="#c8ad25" stroke-width="5.5" />
+          <path d="M50 26.5 L68.5 37.5 L50 49 L31.5 37.5 Z" fill="#25b6bc" />
+          <path d="M50 54 L68.5 65 L50 78.5 L31.5 65 Z" fill="#25b6bc" stroke="#25b6bc" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M11 52.5 L29.5 40.5 L47.5 52.5 L29.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M52.5 52.5 L70.5 40.5 L89 52.5 L70.5 64.5 Z" fill="#ffffff" stroke="#25b6bc" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M47.8 22.2 C49 21.4 51 21.4 52.2 22.2 L69.5 33.2 C70.8 34 70.8 35.6 69.5 36.4 L52.2 47.4 C51 48.2 49 48.2 47.8 47.4 L30.5 36.4 C29.2 35.6 29.2 34 30.5 33.2 Z" fill="#25b6bc" />
+        </svg>
+      </div>
+      <div class="brand-title">DBTileServe <span>Console</span></div>
+    </div>
+    <div class="header-actions">
+      <div class="server-status">
+        <span class="status-pulse"></span>
+        <span>Server Running</span>
+      </div>
+
+      <!-- Theme Switcher (White / Light Default, Dark) -->
+      <div class="theme-switch-wrapper" role="radiogroup" aria-label="Theme Selection">
+        <button id="theme-btn-light" type="button" onclick="setAppTheme('light')" class="theme-toggle-option active" title="Light Theme (White Default)">
+          <span>☀️</span>
+          <span>Light</span>
+        </button>
+        <button id="theme-btn-dark" type="button" onclick="setAppTheme('dark')" class="theme-toggle-option" title="Dark Theme">
+          <span>🌙</span>
+          <span>Dark</span>
+        </button>
+      </div>
+
+      <a href="index.json" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration: none;">
+        <span>API JSON ↗</span>
+      </a>
+      <a href="/ogc" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration: none;" title="Open OGC API - Records Landing Page">
+        <span>OGC Records ↗</span>
+      </a>
+      <div class="user-badge" style="display: flex; align-items: center; gap: 6px; background: var(--bg-surface-elevated); padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 12px;">
+        <span style="color: var(--primary);">👤</span>
+        <span id="header-username" style="font-weight: 500;">admin</span>
+      </div>
+      <a href="/logout" onclick="localStorage.removeItem('dbtile_api_key');" class="btn btn-secondary btn-sm" style="text-decoration: none; border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">
+        <span>Logout ➔</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- App Layout -->
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <div class="nav-section">
+        <div class="nav-label">Navigation</div>
+        
+        <a class="nav-item active" data-tab="dashboard">
+          <div class="nav-item-left">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </div>
+        </a>
+
+        <a class="nav-item" data-tab="connections">
+          <div class="nav-item-left">
+            <span class="nav-icon">🔌</span>
+            <span>Connections</span>
+          </div>
+          <span class="nav-counter" id="nav-badge-connections">4</span>
+        </a>
+
+        <a class="nav-item" data-tab="layers">
+          <div class="nav-item-left">
+            <span class="nav-icon">📚</span>
+            <span>Layers</span>
+          </div>
+          <span class="nav-counter" id="nav-badge-layers">0</span>
+        </a>
+
+        <a class="nav-item" data-tab="map">
+          <div class="nav-item-left">
+            <span class="nav-icon">🗺</span>
+            <span>Map Preview</span>
+          </div>
+        </a>
+
+        <a class="nav-item" data-tab="tile-urls">
+          <div class="nav-item-left">
+            <span class="nav-icon">🔗</span>
+            <span>Tile URLs</span>
+          </div>
+        </a>
+
+        <a class="nav-item" data-tab="cache">
+          <div class="nav-item-left">
+            <span class="nav-icon">⚡</span>
+            <span>Cache</span>
+          </div>
+        </a>
+
+        <a class="nav-item" data-tab="settings">
+          <div class="nav-item-left">
+            <span class="nav-icon">⚙</span>
+            <span>Settings</span>
+          </div>
+        </a>
+
+        <a class="nav-item" href="/settings-guide.html" target="_blank" style="text-decoration: none;">
+          <div class="nav-item-left">
+            <span class="nav-icon">📖</span>
+            <span>Setting Guide</span>
+          </div>
+          <span style="font-size: 10px; color: var(--primary); background: rgba(6,182,212,0.12); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(6,182,212,0.25); font-weight: 600;">Docs</span>
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <span>Engine v1.0.0</span>
+        <span style="font-family: var(--font-mono); color: var(--primary);">PORT 17800</span>
+      </div>
+    </nav>
+
+    <!-- Main Content Panels -->
+    <main class="content-area">
+
+      <!-- ================= 1. DASHBOARD VIEW ================= -->
+      <section class="view-panel active" id="view-dashboard">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2>Tile Server Dashboard</h2>
+            <p>Database connections and spatial vector layers overview</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="refreshDashboardData()">
+            <span>↻ Refresh</span>
+          </button>
+        </div>
+
+        <!-- Stat Cards: Only Total Connections and Layers -->
+        <div class="stats-row stats-row-top">
+          <div class="stat-card c-cyan">
+            <div class="stat-label">
+              <span>Total Connections</span>
+              <span>🔌</span>
+            </div>
+            <div class="stat-value" id="stat-connections">0</div>
+            <div class="stat-subtext">Active database adapters</div>
+          </div>
+          <div class="stat-card c-blue">
+            <div class="stat-label">
+              <span>Total Layers</span>
+              <span>📚</span>
+            </div>
+            <div class="stat-value" id="stat-layers">0</div>
+            <div class="stat-subtext">Spatial tables & collections</div>
+          </div>
+        </div>
+
+        <!-- Connected Database Types Bar Graph -->
+        <div class="card-box" style="margin-top: 8px;">
+          <div class="card-box-header">
+            <div class="card-box-title">
+              <span>📊 Connected Database Types</span>
+            </div>
+            <span id="db-graph-total-badge" style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-subtle);">0 Connections</span>
+          </div>
+          <div id="db-bar-graph-container" style="padding: 24px 20px;">
+            <!-- Rendered dynamically by renderDbTypesBarGraph() -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. CONNECTIONS VIEW ================= -->
+      <section class="view-panel" id="view-connections">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2>Connections</h2>
+            <p>Multi-database spatial sources dynamically served as vector tiles</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary" id="btn-refresh-all-conns" onclick="refreshAllConnections()" title="Refresh all database connections and reload layers">
+              <span>↻ Refresh All</span>
+            </button>
+            <button class="btn btn-primary" onclick="openAddConnectionModal()">
+              <span>+ Add Connection</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="connections-grid" id="connections-cards-container">
+          <div style="grid-column: 1/-1; padding: 36px 20px; text-align: center; color: var(--text-muted); background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
+            <span style="display: inline-block; animation: spin 1s linear infinite; margin-right: 8px;">↻</span> Loading connections...
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. LAYERS VIEW ================= -->
+      <section class="view-panel" id="view-layers">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2>Layers</h2>
+            <p>Spatial tables and feature collections discovered from connected databases</p>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <input type="text" id="layer-search-input" placeholder="Search layers..." class="form-control" style="width: 220px;" oninput="filterLayersTable()">
+            <button class="btn btn-primary" onclick="openAddLayerModal()">
+              <span>+ Add Layer</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Layer</th>
+                  <th>Database</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="layers-tbody">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 32px 16px;">
+                    Loading spatial layers...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-footer" style="padding: 12px 18px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; gap: 12px; background: rgba(255,255,255,0.01);">
+            <div id="layers-pagination-info">Showing 0 layers</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 12px;">Rows:</label>
+                <select id="layers-page-size" class="form-control" style="width: 75px; padding: 4px 8px; font-size: 12px; height: 30px;" onchange="changeLayersPageSize(this.value)">
+                  <option value="all" selected>All</option>
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-layers-prev" onclick="prevLayersPage()" disabled>◀ Prev</button>
+              <span id="layers-page-display" style="font-family: var(--font-mono); color: var(--text-heading); font-size: 12.5px; min-width: 80px; text-align: center;">Page 1 of 1</span>
+              <button class="btn btn-secondary btn-sm" id="btn-layers-next" onclick="nextLayersPage()" disabled>Next ▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. MAP PREVIEW VIEW ================= -->
+      <section class="view-panel" id="view-map">
+        <div class="map-preview-container">
+          <!-- Simple Map Toolbar -->
+          <div class="map-top-bar">
+            <div class="map-top-left">
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Layer:</span>
+              <select id="map-layer-select" class="select-control" onchange="loadSelectedLayerOnMap()">
+                <option value="roads">roads</option>
+                <option value="buildings">buildings</option>
+                <option value="cities">cities</option>
+                <option value="trees">trees</option>
+                <option value="parcels">parcels</option>
+              </select>
+              <span style="font-size: 12px; color: var(--text-subtle);">|</span>
+              <span style="font-size: 12.5px; font-family: var(--font-mono); color: var(--text-heading);" id="map-zoom-display">Zoom: 12</span>
+              <button class="btn btn-secondary btn-sm" onclick="resetMapView()">Refresh</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <select id="map-basemap-select" class="select-control" onchange="changeBasemap(this.value)">
+                <option value="osm" selected>Basemap: OpenStreetMap</option>
+                <option value="none">Basemap: None (Grid)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Selected Layer Tile URL Bar -->
+          <div class="map-tile-url-bar" id="map-tile-url-bar">
+            <div class="tile-url-left">
+              <span class="tile-url-label">
+                <span style="color: var(--primary);">⚡</span> Full Tile URL:
+              </span>
+              <select id="map-tile-format-select" class="select-control" style="padding: 2px 8px; font-size: 11px; height: 26px; border-color: var(--border-accent);" onchange="updateMapTileUrlDisplay()">
+                <option value="pbf" selected>PBF (.pbf)</option>
+                <option value="mvt">MVT (.mvt)</option>
+                <option value="geojson">GeoJSON (.geojson)</option>
+              </select>
+              <code id="map-selected-tile-url" class="tile-url-code-pill" onclick="copyMapSelectedTileUrl('full')" title="Click to copy full URL">Loading URL...</code>
+            </div>
+            <div class="tile-url-actions">
+              <button class="btn btn-primary btn-sm" onclick="copyMapSelectedTileUrl('full')" title="Copy full URL with domain">
+                📋 Copy Full URL
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="copyMapSelectedTileUrl('rel')" title="Copy relative path only">
+                Copy Path
+              </button>
+            </div>
+          </div>
+
+          <!-- Map Surface Area -->
+          <div class="map-view-body">
+            <div id="map-container"></div>
+
+            <!-- OpenLayers Popup Overlay -->
+            <div id="ol-popup" class="ol-popup">
+              <a href="#" id="ol-popup-closer" class="ol-popup-closer">✖</a>
+              <div id="ol-popup-content"></div>
+            </div>
+
+            <!-- Floating Layer Summary Overlay -->
+            <div class="map-layer-meta-hud" id="map-layer-meta-hud" style="left: 60px;">
+              <div class="meta-item">
+                <span class="meta-label">Layer:</span>
+                <span class="meta-val" id="hud-layer-name">roads</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">DB:</span>
+                <span class="meta-val" id="hud-layer-db">PostgreSQL</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Features:</span>
+                <span class="meta-val" id="hud-layer-features">12,430</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Zoom:</span>
+                <span class="meta-val" id="hud-layer-zoom">12</span>
+              </div>
+              <div class="meta-item" style="border-top: 1px solid var(--border-bright); padding-top: 6px; margin-top: 4px; display: flex; flex-direction: column; gap: 4px;">
+                <span class="meta-label" style="width: auto;">Full Tile URL:</span>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <code id="hud-layer-tileurl" style="font-family: var(--font-mono); font-size: 11px; color: #38bdf8; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; cursor: pointer;" onclick="copyMapSelectedTileUrl('full')" title="Click to copy full URL">Loading URL...</code>
+                  <button class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 10px;" onclick="copyMapSelectedTileUrl('full')">Copy</button>
+                  <a id="hud-layer-recordsurl" href="#" target="_blank" class="btn btn-secondary btn-sm" style="padding: 1px 6px; font-size: 10px; text-decoration: none; color: #38bdf8;" title="View Features / Records as GeoJSON">Records ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Status Bar -->
+          <div class="map-bottom-bar">
+            <div style="display: flex; gap: 20px;">
+              <span>Features: <strong class="map-status-pill" id="bar-features-count">2,431</strong></span>
+              <span>│</span>
+              <span>Tile: <strong class="map-status-pill" id="bar-active-tile">12/3012/1942</strong></span>
+              <span>│</span>
+              <span>Response: <strong class="map-status-pill" id="bar-last-response" style="color: #34d399;">32ms</strong></span>
+            </div>
+            <div>
+              <span style="color: var(--text-subtle);">Click feature to inspect properties</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. TILE URLS VIEW ================= -->
+      <section class="view-panel" id="view-tile-urls">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2>Tile URL</h2>
+            <p>API endpoint format and concrete tile query specifications</p>
+          </div>
+        </div>
+
+        <div style="max-width: 820px;">
+          <div class="card-box" style="padding: 24px;">
+            <div class="form-group" style="margin-bottom: 22px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                <label style="margin-bottom: 0; font-weight: 600; color: var(--text-heading);">Layer</label>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="tile-url-selected-badge" class="badge badge-line" style="font-family: var(--font-mono); font-size: 11px;">roads</span>
+                  <span id="tile-url-total-count" style="font-size: 12px; color: var(--text-muted);">Loading layers...</span>
+                </div>
+              </div>
+
+              <!-- Search Bar with real-time filtering & clear button -->
+              <div style="position: relative; margin-bottom: 10px;">
+                <input type="text" id="tile-url-layer-search" class="form-control" placeholder="🔍 Search layers by name, table, schema, db, geometry..." oninput="onTileUrlLayerSearch(this.value)" style="padding-left: 36px; padding-right: 32px; background: var(--bg-surface-elevated); border-color: var(--border-bright);">
+                <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; pointer-events: none;">🔍</span>
+                <button type="button" id="tile-url-layer-search-clear" onclick="clearTileUrlLayerSearch()" style="display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; padding: 2px 6px; line-height: 1;">&times;</button>
+              </div>
+
+              <!-- Layer Dropdown Select -->
+              <select id="tile-url-layer-select" class="select-control" style="width: 100%; font-family: var(--font-mono); font-size: 13px;" onchange="onTileUrlSelectChange()">
+                <option value="roads">roads</option>
+                <option value="buildings">buildings</option>
+                <option value="cities">cities</option>
+                <option value="trees">trees</option>
+                <option value="parcels">parcels</option>
+              </select>
+
+              <!-- Pagination & Page Size Controls -->
+              <div id="tile-url-pagination-bar" style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; gap: 8px;">
+                <div id="tile-url-page-info">Showing all layers</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 11.5px;">Show:</span>
+                  <select id="tile-url-page-size" class="form-control" style="width: 72px; padding: 2px 6px; font-size: 11.5px; height: 26px;" onchange="changeTileUrlPageSize(this.value)">
+                    <option value="all" selected>All</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-tile-url-prev" onclick="prevTileUrlPage()" style="padding: 2px 8px; font-size: 11px; height: 26px;" disabled>◀ Prev</button>
+                  <span id="tile-url-page-display" style="font-family: var(--font-mono); color: var(--text-heading); min-width: 50px; text-align: center; font-size: 11.5px;">All</span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-tile-url-next" onclick="nextTileUrlPage()" style="padding: 2px 8px; font-size: 11px; height: 26px;" disabled>Next ▶</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label>Format</label>
+              <div style="display: flex; gap: 20px; margin-top: 4px;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-heading); font-weight: 500;">
+                  <input type="radio" name="tile-format" value="mvt" checked onchange="updateTileURLView()"> MVT
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-muted); font-weight: 500;">
+                  <input type="radio" name="tile-format" value="geojson" onchange="updateTileURLView()"> GeoJSON
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label>URL</label>
+              <div class="url-box">
+                <div class="url-text" id="tile-url-display">https://tiles.example.com/api/tiles/roads/{z}/{x}/{y}.mvt</div>
+                <button class="btn btn-primary btn-sm" onclick="copyTileURL()">Copy</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+              <label>Example</label>
+              <div class="url-box">
+                <div class="url-text" id="tile-url-example" style="color: #a7f3d0;">https://tiles.example.com/api/tiles/roads/12/3012/1942.mvt</div>
+                <button class="btn btn-secondary btn-sm" onclick="copyExampleURL()">Copy</button>
+              </div>
+            </div>
+
+            <!-- Tile Information Box -->
+            <div style="margin-top: 26px; border-top: 1px solid var(--border-subtle); padding-top: 20px;">
+              <div class="card-box-title" style="margin-bottom: 14px;">Tile Information</div>
+              <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-bright); border-radius: var(--radius-sm); padding: 16px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 13px;">
+                  <div class="inspector-row"><span class="label">Zoom</span><span class="val" id="info-zoom">12</span></div>
+                  <div class="inspector-row"><span class="label">X</span><span class="val" id="info-x">3012</span></div>
+                  <div class="inspector-row"><span class="label">Y</span><span class="val" id="info-y">1942</span></div>
+                  <div class="inspector-row"><span class="label">Features</span><span class="val" id="info-features">842</span></div>
+                  <div class="inspector-row"><span class="label">Vertices</span><span class="val" id="info-vertices">21,430</span></div>
+                  <div class="inspector-row"><span class="label">Raw size</span><span class="val" id="info-raw-size">482 KB</span></div>
+                  <div class="inspector-row"><span class="label">Compressed</span><span class="val" id="info-comp-size">76 KB</span></div>
+                  <div class="inspector-row"><span class="label">Generation</span><span class="val" id="info-gen-time">31 ms</span></div>
+                  <div class="inspector-row"><span class="label">DB query</span><span class="val" id="info-db-time">18 ms</span></div>
+                  <div class="inspector-row"><span class="label">Simplification</span><span class="val" id="info-simp-time">7 ms</span></div>
+                  <div class="inspector-row"><span class="label">Encoding</span><span class="val" id="info-enc-time">4 ms</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Client Integration Snippet -->
+            <div style="margin-top: 24px;">
+              <div class="card-box-title" style="margin-bottom: 12px;">OpenLayers Integration</div>
+              <div class="code-block" id="tile-client-code">// Loading client code...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. CACHE & PERFORMANCE VIEW ================= -->
+      <section class="view-panel" id="view-cache">
+        <div class="panel-header">
+          <div class="panel-title-area">
+            <h2>Performance & Cache</h2>
+            <p>Spatial geometry pipeline latency and sub-millisecond in-memory cache statistics</p>
+          </div>
+          <button class="btn btn-danger" onclick="purgeCache()">
+            <span>🗑 Purge Cache</span>
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <!-- Performance Breakdown Panel -->
+          <div class="card-box" style="padding: 24px;">
+            <div class="card-box-title" style="margin-bottom: 8px;">Performance</div>
+            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px;">Last Tile Pipeline Breakdown</div>
+            
+            <div class="perf-bar-container">
+              <div class="perf-bar-row">
+                <span style="width: 140px; color: var(--text-muted);">DB Query</span>
+                <div class="perf-bar-bg"><div class="perf-bar-fill" style="width: 53%; background: #3b82f6;"></div></div>
+                <span class="val" style="font-family: var(--font-mono); width: 45px; text-align: right;">18 ms</span>
+              </div>
+              <div class="perf-bar-row">
+                <span style="width: 140px; color: var(--text-muted);">Geometry Processing</span>
+                <div class="perf-bar-bg"><div class="perf-bar-fill" style="width: 21%; background: #06b6d4;"></div></div>
+                <span class="val" style="font-family: var(--font-mono); width: 45px; text-align: right;">7 ms</span>
+              </div>
+              <div class="perf-bar-row">
+                <span style="width: 140px; color: var(--text-muted);">Simplification</span>
+                <div class="perf-bar-bg"><div class="perf-bar-fill" style="width: 12%; background: #10b981;"></div></div>
+                <span class="val" style="font-family: var(--font-mono); width: 45px; text-align: right;">4 ms</span>
+              </div>
+              <div class="perf-bar-row">
+                <span style="width: 140px; color: var(--text-muted);">MVT Encoding</span>
+                <div class="perf-bar-bg"><div class="perf-bar-fill" style="width: 9%; background: #a855f7;"></div></div>
+                <span class="val" style="font-family: var(--font-mono); width: 45px; text-align: right;">3 ms</span>
+              </div>
+              <div class="perf-bar-row">
+                <span style="width: 140px; color: var(--text-muted);">Compression</span>
+                <div class="perf-bar-bg"><div class="perf-bar-fill" style="width: 6%; background: #f59e0b;"></div></div>
+                <span class="val" style="font-family: var(--font-mono); width: 45px; text-align: right;">2 ms</span>
+              </div>
+              <div style="border-top: 1px solid var(--border-subtle); margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; font-weight: 600;">
+                <span>Total</span>
+                <span style="color: var(--primary); font-family: var(--font-mono); font-size: 14px;">34 ms</span>
+              </div>
+            </div>
+
+            <!-- Bottleneck insight -->
+            <div style="margin-top: 18px; padding: 10px 14px; background: rgba(59, 130, 246, 0.08); border-left: 3px solid #3b82f6; border-radius: var(--radius-sm); font-size: 12px; color: #93c5fd;">
+              💡 <strong>Pipeline Health:</strong> 53% time spent in database query, geometry simplification runs in 4 ms.
+            </div>
+          </div>
+
+          <!-- Spatial Optimization Savings -->
+          <div class="card-box" style="padding: 24px;">
+            <div class="card-box-title" style="margin-bottom: 18px;">Dataset Reduction & Compression</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="background: var(--bg-surface-elevated); padding: 14px 16px; border-radius: var(--radius-sm);">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                  <span>Features requested</span>
+                  <span style="font-family: var(--font-mono); color: var(--text-heading);">10,000</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  <span>Features returned</span>
+                  <span style="font-family: var(--font-mono); color: var(--success); font-weight: 600;">1,842</span>
+                </div>
+                <div style="font-size: 11px; color: var(--success); margin-top: 6px;">81.6% off-viewport / sub-pixel features pruned</div>
+              </div>
+
+              <div style="background: var(--bg-surface-elevated); padding: 14px 16px; border-radius: var(--radius-sm);">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                  <span>Vertices before</span>
+                  <span style="font-family: var(--font-mono); color: var(--text-heading);">920,000</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  <span>Vertices after</span>
+                  <span style="font-family: var(--font-mono); color: var(--success); font-weight: 600;">31,200</span>
+                </div>
+                <div style="font-size: 11px; color: var(--success); margin-top: 6px;">96.6% simplification reduction ratio</div>
+              </div>
+
+              <div style="background: var(--bg-surface-elevated); padding: 14px 16px; border-radius: var(--radius-sm);">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);">
+                  <span>Tile size before</span>
+                  <span style="font-family: var(--font-mono); color: var(--text-heading);">1.8 MB</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  <span>Tile size after</span>
+                  <span style="font-family: var(--font-mono); color: var(--primary); font-weight: 600;">82 KB</span>
+                </div>
+                <div style="font-size: 11px; color: var(--primary); margin-top: 6px;">95.4% network bandwidth reduction</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7. SETTINGS VIEW ================= -->
+      <section class="view-panel" id="view-settings">
+        <div class="panel-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+          <div class="panel-title-area">
+            <h2>Settings</h2>
+            <p>Tile server pipeline tolerances, buffers, and cache behavior</p>
+          </div>
+          <div>
+            <a href="/settings-guide.html" target="_blank" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13px; font-weight: 500;">
+              <span>📖 View Setting Guide</span>
+              <span style="font-size: 11px; opacity: 0.7;">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <div style="max-width: 620px;">
+          <!-- Theme & Appearance Settings Box -->
+          <div class="card-box" style="padding: 24px; margin-bottom: 24px;">
+            <div class="card-box-title" style="margin-bottom: 8px;">🎨 UI Theme &amp; Appearance</div>
+            <p style="color: var(--text-muted); font-size: 12.5px; margin-bottom: 16px;">
+              Choose your visual theme. DBTileServe defaults to White (Light) mode on initial load.
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+              <div id="theme-card-light" onclick="setAppTheme('light')" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); border: 2px solid var(--primary); background: var(--bg-surface-elevated); cursor: pointer; transition: var(--transition);">
+                <input type="radio" name="ui_theme_setting" id="theme-radio-light" value="light" checked style="margin-top: 3px; cursor: pointer; accent-color: var(--primary);">
+                <div style="flex: 1;">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <strong style="color: var(--text-heading); font-size: 13.5px;">☀️ White (Light)</strong>
+                    <span style="font-size: 10px; font-weight: 700; background: rgba(13, 148, 155, 0.15); color: var(--primary); padding: 2px 6px; border-radius: 4px;">DEFAULT</span>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">
+                    Clean white background with dark readable text and crisp teal/gold accents.
+                  </div>
+                </div>
+              </div>
+
+              <div id="theme-card-dark" onclick="setAppTheme('dark')" style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); border: 2px solid var(--border-subtle); background: var(--bg-surface-elevated); cursor: pointer; transition: var(--transition);">
+                <input type="radio" name="ui_theme_setting" id="theme-radio-dark" value="dark" style="margin-top: 3px; cursor: pointer; accent-color: var(--primary);">
+                <div style="flex: 1;">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <strong style="color: var(--text-heading); font-size: 13.5px;">🌙 Dark Mode</strong>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">
+                    Obsidian surface with luminous cyan-teal and gold highlight glow.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-box" style="padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 8px;">
+              <div class="card-box-title" style="margin-bottom: 0;">Tile Settings</div>
+              <a href="/settings-guide.html" target="_blank" style="color: var(--primary); font-size: 12.5px; text-decoration: none; display: flex; align-items: center; gap: 4px; font-weight: 500;">
+                <span>How these work &amp; Presets Guide ↗</span>
+              </a>
+            </div>
+            <div class="settings-grid">
+              
+              <div class="form-group">
+                <label>Default Tile Size</label>
+                <input type="number" id="setting-tile-size" class="form-control" value="4096">
+              </div>
+
+              <div class="form-group">
+                <label>Buffer</label>
+                <input type="number" id="setting-buffer" class="form-control" value="64">
+              </div>
+
+              <div class="form-group">
+                <label>Max Features</label>
+                <input type="number" id="setting-max-features" class="form-control" value="10000">
+              </div>
+
+              <div class="form-group">
+                <label>Max Vertices</label>
+                <input type="number" id="setting-max-vertices" class="form-control" value="500000">
+              </div>
+
+              <div class="form-group">
+                <label>Simplification</label>
+                <select id="setting-simplification" class="form-control">
+                  <option value="adaptive" selected>Adaptive</option>
+                  <option value="douglas-peucker">Douglas-Peucker</option>
+                  <option value="topology-preserving">Topology-Preserving</option>
+                  <option value="none">None (Raw Geometries)</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-top: 4px;">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="setting-cache-enable" checked>
+                  <span>Enable In-Memory Tile Cache</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label>Cache TTL (seconds)</label>
+                <input type="number" id="setting-cache-ttl" class="form-control" value="3600">
+              </div>
+
+              <div class="form-group" style="margin-top: 4px;">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="setting-gzip-enable" checked>
+                  <span>Enable gzip Compression</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- API Key & Authentication Settings Box -->
+          <div class="card-box" style="padding: 24px; margin-top: 24px;">
+            <div class="card-box-title" style="margin-bottom: 8px;">Authentication &amp; API Key</div>
+            <p style="color: var(--text-muted); font-size: 12.5px; margin-bottom: 18px;">
+              Configure the application API Key used to authenticate external API requests (via <code>X-API-Key</code> header).
+            </p>
+            <div class="settings-grid">
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <span>Application API Key</span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="generateApiKey()" style="padding: 3px 8px; font-size: 11px;">Generate New</button>
+                </label>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <input type="password" id="setting-api-key" class="form-control" placeholder="your-api-key" style="font-family: var(--font-mono); letter-spacing: 0.5px;">
+                  <button type="button" class="btn btn-secondary" id="toggle-api-key-btn" onclick="toggleApiKeyVisibility()" style="padding: 8px 12px; white-space: nowrap;">Show</button>
+                  <button type="button" class="btn btn-secondary" onclick="copyApiKey()" style="padding: 8px 12px; white-space: nowrap;">Copy</button>
+                </div>
+                <div style="font-size: 11.5px; color: var(--text-subtle); margin-top: 6px;">
+                  Standard Header: <code>X-API-Key: &lt;API_KEY&gt;</code>. Updating this key updates <code>.env</code> and requires clients to use the new key immediately.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Add Connection Modal -->
+  <div class="modal-backdrop" id="add-conn-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add Database Connection</h3>
+        <button class="modal-close" onclick="closeAddConnectionModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Database Type</label>
+          <select id="new-db-type" class="form-control" onchange="onDbTypeChange(this.value)">
+            <option value="postgres">PostgreSQL</option>
+            <option value="sqlserver">Microsoft SQL Server</option>
+            <option value="mysql">MySQL</option>
+            <option value="mongodb">MongoDB</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Connection Name / Identifier</label>
+          <input type="text" id="new-db-id" class="form-control">
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <button type="button" id="btn-mode-params" class="btn btn-primary btn-sm" onclick="setConnInputMode('params')">Parameters</button>
+          <button type="button" id="btn-mode-uri" class="btn btn-secondary btn-sm" onclick="setConnInputMode('uri')">Direct Connection String</button>
+        </div>
+
+        <div id="conn-params-section">
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Host</label>
+              <input type="text" id="new-db-host" class="form-control" onblur="sanitizeConnHostPort()">
+            </div>
+            <div class="form-group">
+              <label>Port</label>
+              <input type="number" id="new-db-port" class="form-control" value="5432">
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl-db-name">Database</label>
+            <input type="text" id="new-db-name" class="form-control">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="new-db-user" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="new-db-pass" class="form-control">
+            </div>
+          </div>
+          <div class="form-group" id="group-sslmode">
+            <label>SSL Mode</label>
+            <select id="new-db-sslmode" class="form-control">
+              <option value="disable" selected>disable</option>
+              <option value="require">require</option>
+              <option value="prefer">prefer</option>
+            </select>
+          </div>
+          <div class="form-group" id="group-mssql-opts" style="display:none; background: var(--bg-surface-elevated); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-top: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; text-transform: none; color: var(--text-main);">
+              <input type="checkbox" id="new-db-encrypt" checked> Encrypt Connection (Encrypt=True)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; text-transform: none; color: var(--text-main); margin-top: 6px;">
+              <input type="checkbox" id="new-db-trust-cert" checked> Trust Server Certificate (TrustServerCertificate=True)
+            </label>
+          </div>
+        </div>
+
+        <div id="conn-uri-section" style="display: none;">
+          <div class="form-group">
+            <label>Connection URI / DSN String</label>
+            <textarea id="new-db-uri" class="form-control" rows="3" style="font-family: var(--font-mono); font-size: 0.8rem;"></textarea>
+          </div>
+        </div>
+
+        <div id="conn-modal-alert" style="display:none; margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; line-height: 1.4;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-test-conn" onclick="testConnection()">Test Connection</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" onclick="closeAddConnectionModal()">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-conn" onclick="submitAddConnection()">Save Connection</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Connection Modal -->
+  <div class="modal-backdrop" id="manage-conn-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="manage-conn-title">Manage Connection</h3>
+        <button class="modal-close" onclick="closeManageConnectionModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-row"><span class="label">Database Type</span><span class="val" id="manage-conn-type">-</span></div>
+        <div class="inspector-row"><span class="label">Status</span><span class="val" id="manage-conn-status" style="color:#34d399; font-weight:600;">● Live</span></div>
+        <div class="inspector-row"><span class="label">Registered Layers</span><span class="val" id="manage-conn-layers">-</span></div>
+        <div class="form-group" style="margin-top: 10px;">
+          <label>Actions</label>
+          <div style="display: flex; gap: 10px; margin-top: 4px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btn-refresh-managed-conn" onclick="refreshManagedConnection()">↻ Refresh Connection</button>
+            <button class="btn btn-secondary" id="btn-edit-managed-conn" onclick="editManagedConnection()">✏️ Edit Connection</button>
+            <button class="btn btn-secondary" onclick="viewLayersForManagedDb()">View Layers in Catalog</button>
+            <button class="btn btn-danger" id="btn-delete-managed-conn" onclick="deleteManagedConnection()">🗑 Remove Connection</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeManageConnectionModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Connection Modal -->
+  <div class="modal-backdrop" id="edit-conn-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="edit-conn-modal-title">Edit Database Connection</h3>
+        <button class="modal-close" onclick="closeEditConnectionModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-db-original-id">
+        <div class="form-group">
+          <label>Database Type</label>
+          <select id="edit-db-type" class="form-control" onchange="onEditDbTypeChange(this.value)">
+            <option value="postgres">PostgreSQL</option>
+            <option value="sqlserver">Microsoft SQL Server</option>
+            <option value="mysql">MySQL</option>
+            <option value="mongodb">MongoDB</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Connection Name / Identifier</label>
+          <input type="text" id="edit-db-id" class="form-control">
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <button type="button" id="btn-edit-mode-params" class="btn btn-primary btn-sm" onclick="setEditConnInputMode('params')">Parameters</button>
+          <button type="button" id="btn-edit-mode-uri" class="btn btn-secondary btn-sm" onclick="setEditConnInputMode('uri')">Direct Connection String</button>
+        </div>
+
+        <div id="edit-conn-params-section">
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Host</label>
+              <input type="text" id="edit-db-host" class="form-control" onblur="sanitizeEditConnHostPort()">
+            </div>
+            <div class="form-group">
+              <label>Port</label>
+              <input type="number" id="edit-db-port" class="form-control">
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="lbl-edit-db-name">Database</label>
+            <input type="text" id="edit-db-name" class="form-control">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="edit-db-user" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Password <span style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(leave empty to keep unchanged)</span></label>
+              <input type="password" id="edit-db-pass" class="form-control" placeholder="••••••••">
+            </div>
+          </div>
+          <div class="form-group" id="edit-group-sslmode">
+            <label>SSL Mode</label>
+            <select id="edit-db-sslmode" class="form-control">
+              <option value="disable">disable</option>
+              <option value="require">require</option>
+              <option value="prefer">prefer</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-group-mssql-opts" style="display:none; background: var(--bg-surface-elevated); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-top: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; text-transform: none; color: var(--text-main);">
+              <input type="checkbox" id="edit-db-encrypt" checked> Encrypt Connection (Encrypt=True)
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer; text-transform: none; color: var(--text-main); margin-top: 6px;">
+              <input type="checkbox" id="edit-db-trust-cert" checked> Trust Server Certificate (TrustServerCertificate=True)
+            </label>
+          </div>
+        </div>
+
+        <div id="edit-conn-uri-section" style="display: none;">
+          <div class="form-group">
+            <label>Connection URI / DSN String</label>
+            <textarea id="edit-db-uri" class="form-control" rows="3" style="font-family: var(--font-mono); font-size: 0.8rem;"></textarea>
+          </div>
+        </div>
+
+        <div id="edit-conn-modal-alert" style="display:none; margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 0.85rem; line-height: 1.4;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-test-edit-conn" onclick="testEditConnection()">Test Connection</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" onclick="closeEditConnectionModal()">Cancel</button>
+          <button class="btn btn-primary" id="btn-save-edit-conn" onclick="submitEditConnection()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Layer Info Modal -->
+  <div class="modal-backdrop" id="add-layer-modal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Add Layer</h3>
+        <button class="modal-close" onclick="closeAddLayerModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-heading); line-height: 1.6;">
+          Spatial layers are <strong>automatically discovered</strong> by the server inspection engine when you connect a database.
+        </p>
+        <div style="background: var(--bg-surface-elevated); padding: 14px; border-radius: var(--radius-sm); font-size: 12.5px; color: var(--text-muted);">
+          Supported spatial tables:
+          <ul style="margin-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 4px;">
+            <li><strong>PostgreSQL / PostGIS:</strong> Tables with <code>geometry</code> or <code>geography</code> columns</li>
+            <li><strong>MySQL:</strong> Spatial tables with <code>ST_Geometry</code> columns (MySQL 8.0+)</li>
+            <li><strong>MongoDB:</strong> Collections with a <code>2dsphere</code> spatial index</li>
+            <li><strong>SQL Server:</strong> Tables with <code>geometry</code> or <code>geography</code> types</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAddLayerModal()">Close</button>
+        <button class="btn btn-primary" onclick="closeAddLayerModal(); openAddConnectionModal();">Add Connection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer Detail Modal (Drawer) -->
+  <div class="modal-backdrop" id="layer-detail-modal">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 id="layer-modal-title">Roads</h3>
+        <button class="modal-close" onclick="closeLayerModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="inspector-row">
+            <span class="label">Database</span>
+            <span class="val" id="layer-modal-db">PostgreSQL / production</span>
+          </div>
+          <div class="inspector-row">
+            <span class="label">Geometry</span>
+            <span class="val" id="layer-modal-geom">LineString</span>
+          </div>
+          <div class="inspector-row">
+            <span class="label">SRID</span>
+            <span class="val" id="layer-modal-srid">4326</span>
+          </div>
+          <div class="inspector-row">
+            <span class="label">Features</span>
+            <span class="val" id="layer-modal-features">2,481,239</span>
+          </div>
+          <div class="inspector-row">
+            <span class="label">Bounds</span>
+            <span class="val" id="layer-modal-bounds" style="font-size: 11.5px; text-align: right;">73.65, 19.85<br>73.95, 20.15</span>
+          </div>
+          
+          <div class="form-group" style="margin-top: 10px;">
+            <label>Tile URL</label>
+            <div class="url-box" style="margin-bottom: 0;">
+              <div class="url-text" id="layer-modal-tileurl" style="font-size: 12px;">/api/tiles/roads/{z}/{x}/{y}.mvt</div>
+              <button class="btn btn-primary btn-sm" onclick="copyModalTileURL()">Copy URL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeLayerModal()">Close</button>
+        <button class="btn btn-primary" id="btn-modal-open-map" onclick="openLayerInMapFromModal()">Open Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast">Notification text</div>
+
+  <script>
+    // ==========================================
+    // Theme Management (Light White Default, Dark)
+    // ==========================================
+    function setAppTheme(theme) {
+      if (theme !== 'dark') theme = 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem('dbtile_theme', theme);
+      } catch (e) {}
+      updateThemeUI(theme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      setAppTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    function updateThemeUI(theme) {
+      if (theme !== 'dark') theme = 'light';
+
+      // 1. Header toggle switcher buttons
+      const btnLight = document.getElementById('theme-btn-light');
+      const btnDark = document.getElementById('theme-btn-dark');
+      if (btnLight && btnDark) {
+        if (theme === 'dark') {
+          btnDark.classList.add('active');
+          btnLight.classList.remove('active');
+        } else {
+          btnLight.classList.add('active');
+          btnDark.classList.remove('active');
+        }
+      }
+
+      // 2. Settings view appearance radio choices & cards
+      const radioLight = document.getElementById('theme-radio-light');
+      const radioDark = document.getElementById('theme-radio-dark');
+      const cardLight = document.getElementById('theme-card-light');
+      const cardDark = document.getElementById('theme-card-dark');
+
+      if (radioLight && radioDark) {
+        if (theme === 'dark') {
+          radioDark.checked = true;
+          radioLight.checked = false;
+          if (cardDark) cardDark.style.borderColor = 'var(--primary)';
+          if (cardLight) cardLight.style.borderColor = 'var(--border-subtle)';
+        } else {
+          radioLight.checked = true;
+          radioDark.checked = false;
+          if (cardLight) cardLight.style.borderColor = 'var(--primary)';
+          if (cardDark) cardDark.style.borderColor = 'var(--border-subtle)';
+        }
+      }
+    }
+
+    // Helper to read cookie
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^|;\\s*)(' + name + ')=([^;]*)'));
+      return match ? decodeURIComponent(match[3]) : '';
+    }
+
+    // Auth & API Key Initialization
+    let currentApiKey = (window.DBTILE_API_KEY && window.DBTILE_API_KEY !== '{{ .ApiKey }}') ? window.DBTILE_API_KEY : '';
+    if (!currentApiKey) {
+      currentApiKey = getCookie('dbtile_api_key') || localStorage.getItem('dbtile_api_key') || '';
+    }
+    if (currentApiKey) {
+      localStorage.setItem('dbtile_api_key', currentApiKey);
+    }
+    if (window.DBTILE_USERNAME && window.DBTILE_USERNAME !== '{{ .Username }}') {
+      const uEl = document.getElementById('header-username');
+      if (uEl) uEl.textContent = window.DBTILE_USERNAME;
+    }
+
+    // Intercept native fetch calls to attach X-API-Key header to API requests
+    const _nativeFetch = window.fetch;
+    window.fetch = function(resource, init = {}) {
+      init = init || {};
+      init.headers = init.headers || {};
+      const keyToUse = currentApiKey || getCookie('dbtile_api_key') || localStorage.getItem('dbtile_api_key') || '';
+
+      let urlStr = '';
+      if (typeof resource === 'string') {
+        urlStr = resource;
+      } else if (resource && resource.url) {
+        urlStr = resource.url;
+      }
+
+      if (keyToUse) {
+        if (init.headers instanceof Headers) {
+          if (!init.headers.has('X-API-Key') && !init.headers.has('x-api-key')) {
+            init.headers.set('X-API-Key', keyToUse);
+          }
+        } else if (Array.isArray(init.headers)) {
+          const hasKey = init.headers.some(([k]) => k.toLowerCase() === 'x-api-key');
+          if (!hasKey) {
+            init.headers.push(['X-API-Key', keyToUse]);
+          }
+        } else {
+          if (!init.headers['X-API-Key'] && !init.headers['x-api-key']) {
+            init.headers['X-API-Key'] = keyToUse;
+          }
+        }
+      }
+      return _nativeFetch(resource, init).then(res => {
+        if (res.status === 401 && (urlStr.startsWith('/api/') || urlStr.startsWith('api/'))) {
+          console.warn('API returned 401 Unauthorized for:', urlStr);
+        }
+        return res;
+      });
+    };
+
+    // Global State
+    let currentLayers = {};
+    let allLayersList = [];
+    let allLayersMap = {};
+    let currentConnections = [];
+    let mapInstance = null;
+    let selectedMapLayer = 'roads';
+    let selectedTileUrlLayer = 'roads';
+    let tileUrlSearchTerm = '';
+    let tileUrlPage = 1;
+    let tileUrlPageSize = 'all';
+    let activeModalLayerID = null;
+    let activeManageDbId = null;
+    let layersPage = 1;
+    let layersPageSize = 'all';
+    let layersTotal = 0;
+    let layersTotalPages = 1;
+    let layersSearchTerm = '';
+    let layersSearchTimer = null;
+
+    // Default Port suggestions per DB
+    const DB_DEFAULT_PORTS = {
+      postgres: 5432,
+      sqlserver: 1433,
+      mysql: 3306,
+      mongodb: 27017
+    };
+
+    // Default metadata presets for sample layers
+    const LAYER_PRESETS = {
+      'roads': { db: 'PostgreSQL / production', geom: 'LineString', srid: 4326, features: '2,481,239', bounds: '73.65, 19.85\n73.95, 20.15', zoom: 12 },
+      'buildings': { db: 'MySQL / spatial-db', geom: 'Polygon', srid: 4326, features: '812,940', bounds: '73.70, 19.90\n73.88, 20.10', zoom: 14 },
+      'cities': { db: 'PostgreSQL / production', geom: 'Point', srid: 4326, features: '48,190', bounds: '68.10, 8.00\n97.40, 35.50', zoom: 6 },
+      'trees': { db: 'MongoDB / gis-mongo', geom: 'Point', srid: 4326, features: '124,310', bounds: '73.75, 19.92\n73.85, 20.05', zoom: 15 },
+      'parcels': { db: 'SQL Server / mssql-spatial', geom: 'Polygon', srid: 4326, features: '315,620', bounds: '73.68, 19.88\n73.92, 20.12', zoom: 13 },
+      'polygons_large': { db: 'Multi-DB / Spatial', geom: 'Polygon', srid: 4326, features: '10,000', bounds: '72.00, 15.00\n80.00, 23.00', zoom: 10 },
+      'lines_large': { db: 'Multi-DB / Spatial', geom: 'LineString', srid: 4326, features: '10,000', bounds: '71.50, 14.50\n79.50, 22.50', zoom: 10 },
+      'points_large': { db: 'Multi-DB / Spatial', geom: 'Point', srid: 4326, features: '10,000,000', bounds: '68.00, 10.00\n97.00, 35.00', zoom: 8 },
+      'ne_110m_admin_0_countries': { db: 'MySQL / Natural Earth', geom: 'MultiPolygon', srid: 4326, features: '177', bounds: '-180, -90\n180, 90', zoom: 2 },
+      'ne_110m_populated_places': { db: 'MySQL / Natural Earth', geom: 'Point', srid: 4326, features: '243', bounds: '-180, -90\n180, 90', zoom: 2 },
+      'ne_110m_rivers_lake_centerlines': { db: 'MySQL / Natural Earth', geom: 'LineString', srid: 4326, features: '1,452', bounds: '-180, -90\n180, 90', zoom: 2 },
+      'ne_110m_lakes': { db: 'MySQL / Natural Earth', geom: 'Polygon', srid: 4326, features: '25', bounds: '-180, -90\n180, 90', zoom: 2 }
+    };
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Navigation Tab Switching
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const tab = item.getAttribute('data-tab');
+        if (tab) {
+          e.preventDefault();
+          switchTab(tab);
+          if (history.pushState) {
+            history.pushState(null, null, '#' + tab);
+          } else {
+            window.location.hash = tab;
+          }
+        }
+      });
+    });
+
+    function switchTab(tabId) {
+      if (!tabId) return;
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+      if (activeNav) activeNav.classList.add('active');
+
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      const targetPanel = document.getElementById(`view-${tabId}`);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      if (tabId === 'map') {
+        initOrResizeMap();
+      } else if (tabId === 'tile-urls') {
+        renderTileUrlLayerSelect();
+      }
+    }
+
+    // Initialize Page
+    window.addEventListener('DOMContentLoaded', () => {
+      // Initialize Theme UI from current data-theme or storage (defaults to white/light)
+      const currentTheme = document.documentElement.getAttribute('data-theme') || localStorage.getItem('dbtile_theme') || 'light';
+      updateThemeUI(currentTheme);
+
+      // Check for deep link hash (e.g. /#settings)
+      const hashTab = (window.location.hash || '').replace('#', '').trim();
+      if (hashTab && document.getElementById(`view-${hashTab}`)) {
+        switchTab(hashTab);
+      }
+
+      loadSettings();
+      fetchAllLayers();
+      fetchLayers();
+      fetchConnections();
+    });
+
+    // Helper functions for persisting removed connections client-side across browser reloads
+    function getRemovedConnsFromLocal() {
+      try {
+        const val = localStorage.getItem('dbtile_removed_conns');
+        if (!val) return new Set();
+        const arr = JSON.parse(val);
+        if (Array.isArray(arr)) {
+          return new Set(arr.map(x => String(x).trim().toLowerCase()));
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function recordRemovedConnectionLocally(connId) {
+      if (!connId) return;
+      try {
+        const s = getRemovedConnsFromLocal();
+        s.add(connId.trim().toLowerCase());
+        localStorage.setItem('dbtile_removed_conns', JSON.stringify(Array.from(s)));
+      } catch (e) {}
+    }
+
+    function unrecordRemovedConnectionLocally(connId) {
+      if (!connId) return;
+      try {
+        const s = getRemovedConnsFromLocal();
+        s.delete(connId.trim().toLowerCase());
+        localStorage.setItem('dbtile_removed_conns', JSON.stringify(Array.from(s)));
+      } catch (e) {}
+    }
+
+    // 1. Fetch Layers Catalog (with Backend Pagination & Search)
+    async function fetchLayers(page) {
+      if (typeof page === 'number') {
+        layersPage = page;
+      }
+      try {
+        const queryParams = new URLSearchParams({
+          _t: Date.now().toString()
+        });
+        if (layersPageSize !== 'all') {
+          queryParams.set('page', layersPage);
+          queryParams.set('limit', layersPageSize);
+        } else {
+          queryParams.set('limit', 'all');
+        }
+        if (layersSearchTerm) {
+          queryParams.set('search', layersSearchTerm);
+        }
+
+        let res = await fetch(`/api/layers?${queryParams.toString()}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        });
+        if (!res.ok) {
+          res = await fetch(`/index.json?_t=${Date.now()}`);
+        }
+        if (!res.ok) throw new Error('Failed to load layers');
+        const data = await res.json();
+        const removed = getRemovedConnsFromLocal();
+
+        let rawItems = [];
+        let totalCount = 0;
+        let totalPages = 1;
+
+        if (Array.isArray(data)) {
+          rawItems = data;
+          totalCount = data.length;
+        } else if (data && Array.isArray(data.data)) {
+          rawItems = data.data;
+          totalCount = typeof data.total === 'number' ? data.total : rawItems.length;
+          totalPages = typeof data.total_pages === 'number' ? data.total_pages : 1;
+          layersPage = data.page || 1;
+        }
+
+        const filteredItems = rawItems.filter(item => {
+          if (!item) return false;
+          const cid = (item.connection_id || (item.id || '').split('.')[0] || '').trim().toLowerCase();
+          return !removed.has(cid);
+        });
+
+        let pageItems = [];
+        if (layersPageSize === 'all') {
+          layersTotal = filteredItems.length;
+          layersTotalPages = 1;
+          pageItems = filteredItems;
+        } else {
+          layersTotal = totalCount;
+          layersTotalPages = totalPages || Math.max(1, Math.ceil(layersTotal / layersPageSize));
+          pageItems = filteredItems;
+        }
+
+        pageItems.forEach(item => {
+          if (item && item.id) currentLayers[item.id] = item;
+        });
+
+        const badgeCount = layersTotal;
+        const navBadge = document.getElementById('nav-badge-layers');
+        if (navBadge) navBadge.textContent = badgeCount;
+        const statLayers = document.getElementById('stat-layers');
+        if (statLayers) statLayers.textContent = badgeCount;
+
+        renderLayersTable(pageItems);
+        updateLayersPaginationUI();
+        populateMapLayerSelect();
+        populateTileUrlLayerSelect();
+      } catch (err) {
+        console.warn('API /api/layers fallback active:', err);
+      }
+    }
+
+    // 2. Fetch Connections (Guaranteed Fresh with Cache-Buster & Blacklist Protection)
+    async function fetchConnections() {
+      try {
+        const res = await fetch(`/api/connections?_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        });
+        if (!res.ok) throw new Error('Failed to load connections');
+        const raw = await res.json();
+        const removed = getRemovedConnsFromLocal();
+        currentConnections = (Array.isArray(raw) ? raw : []).filter(c => c && !removed.has((c.id || '').trim().toLowerCase()));
+
+        const count = currentConnections.length;
+        const badgeEl = document.getElementById('nav-badge-connections');
+        const statEl = document.getElementById('stat-connections');
+        if (badgeEl) badgeEl.textContent = count;
+        if (statEl) statEl.textContent = count;
+
+        let totalConnLayers = 0;
+        currentConnections.forEach(c => {
+          totalConnLayers += (c.layer_count || (c.layers ? c.layers.length : 0) || 0);
+        });
+        if (layersTotal === 0 && totalConnLayers > 0) {
+          const navBadge = document.getElementById('nav-badge-layers');
+          if (navBadge) navBadge.textContent = totalConnLayers;
+          const statLayers = document.getElementById('stat-layers');
+          if (statLayers) statLayers.textContent = totalConnLayers;
+        }
+
+        renderConnectionsCards();
+        renderDbTypesBarGraph();
+      } catch (err) {
+        console.warn('API /api/connections fallback active:', err);
+      }
+    }
+
+    function refreshDashboardData() {
+      fetchConnections();
+      fetchLayers();
+    }
+
+    const DB_TYPE_META = {
+      postgres: { name: 'PostgreSQL', icon: '🐘', color: '#3b82f6', gradient: 'linear-gradient(180deg, #60a5fa 0%, #2563eb 100%)', badge: 'badge-postgres' },
+      mysql: { name: 'MySQL', icon: '🐬', color: '#06b6d4', gradient: 'linear-gradient(180deg, #22d3ee 0%, #0891b2 100%)', badge: 'badge-mysql' },
+      sqlserver: { name: 'SQL Server', icon: '🏢', color: '#ef4444', gradient: 'linear-gradient(180deg, #f87171 0%, #dc2626 100%)', badge: 'badge-sqlserver' },
+      mongodb: { name: 'MongoDB', icon: '🍃', color: '#10b981', gradient: 'linear-gradient(180deg, #34d399 0%, #059669 100%)', badge: 'badge-mongodb' },
+      sqlite: { name: 'SQLite', icon: '📦', color: '#f59e0b', gradient: 'linear-gradient(180deg, #fbbf24 0%, #d97706 100%)', badge: 'badge-line' },
+      other: { name: 'Other', icon: '💾', color: '#a855f7', gradient: 'linear-gradient(180deg, #c084fc 0%, #7c3aed 100%)', badge: 'badge-line' }
+    };
+
+    function normalizeDbType(rawType) {
+      if (!rawType) return 'other';
+      const t = rawType.toLowerCase();
+      if (t.includes('postgres') || t.includes('pg')) return 'postgres';
+      if (t.includes('mysql') || t.includes('maria')) return 'mysql';
+      if (t.includes('sqlserver') || t.includes('mssql')) return 'sqlserver';
+      if (t.includes('mongo')) return 'mongodb';
+      if (t.includes('sqlite')) return 'sqlite';
+      return 'other';
+    }
+
+    // Render Bar Graph of Connected DB Types
+    function renderDbTypesBarGraph() {
+      const container = document.getElementById('db-bar-graph-container');
+      const totalBadge = document.getElementById('db-graph-total-badge');
+      if (!container) return;
+
+      const conns = Array.isArray(currentConnections) ? currentConnections : [];
+      const totalConns = conns.length;
+      const liveConns = conns.filter(c => {
+        const s = String(c.status || '').trim().toLowerCase();
+        return s === 'live' || s === 'connected';
+      }).length;
+
+      if (totalBadge) {
+        totalBadge.textContent = `${liveConns} Live / ${totalConns} Configured`;
+      }
+
+      if (totalConns === 0) {
+        container.innerHTML = `
+          <div style="padding: 36px 20px; text-align: center; color: var(--text-muted); background: var(--bg-surface-elevated); border-radius: var(--radius-md); border: 1px dashed var(--border-subtle);">
+            <div style="font-size: 36px; margin-bottom: 10px;">🔌</div>
+            <div style="font-size: 15px; font-weight: 600; color: var(--text-heading); margin-bottom: 6px;">No Database Connections Connected</div>
+            <p style="font-size: 13px; color: var(--text-subtle); margin-bottom: 16px;">Connect a PostgreSQL, MySQL, SQL Server, or MongoDB database to view the DB type distribution graph.</p>
+            <button class="btn btn-primary btn-sm" onclick="switchTab('connections'); openAddConnectionModal();">+ Connect Database</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Aggregate counts, layer counts, and instances per DB type
+      const groups = {};
+      conns.forEach(c => {
+        const normType = normalizeDbType(c.type);
+        if (!groups[normType]) {
+          groups[normType] = {
+            key: normType,
+            meta: DB_TYPE_META[normType] || DB_TYPE_META.other,
+            count: 0,
+            layers: 0,
+            instances: []
+          };
+        }
+        groups[normType].count++;
+        groups[normType].layers += (c.layer_count || (c.layers ? c.layers.length : 0) || 0);
+        groups[normType].instances.push(c.id || c.name || normType);
+      });
+
+      const groupList = Object.values(groups).sort((a, b) => b.count - a.count || b.layers - a.layers);
+      const maxCount = Math.max(...groupList.map(g => g.count), 1);
+
+      // Build Vertical Bar Chart Columns
+      let columnsHtml = '';
+      groupList.forEach(g => {
+        const pct = Math.round((g.count / totalConns) * 100);
+        const barHeightPx = Math.max(28, Math.round((g.count / maxCount) * 130));
+        columnsHtml += `
+          <div class="db-chart-col">
+            <span class="db-chart-bar-val" title="${g.count} connection(s)">${g.count}</span>
+            <div class="db-chart-bar-pillar" style="height: ${barHeightPx}px; background: ${g.meta.gradient}; box-shadow: 0 4px 14px ${g.meta.color}40;" title="${g.meta.name}: ${g.count} connection(s) (${pct}%)"></div>
+            <div class="db-chart-col-label">
+              <span class="db-chart-col-icon">${g.meta.icon}</span>
+              <span class="db-chart-col-name">${escapeHtml(g.meta.name)}</span>
+              <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">${pct}%</span>
+            </div>
+          </div>
+        `;
+      });
+
+      // Build Horizontal Breakdown List Rows
+      let rowsHtml = '';
+      groupList.forEach(g => {
+        const pct = Math.round((g.count / totalConns) * 100);
+        rowsHtml += `
+          <div class="db-bar-item">
+            <div class="db-bar-item-info">
+              <span style="font-size: 16px;">${g.meta.icon}</span>
+              <span>${escapeHtml(g.meta.name)}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <div class="db-bar-item-track">
+                <div class="db-bar-item-fill" style="width: ${pct}%; background: ${g.meta.gradient}; box-shadow: 0 0 10px ${g.meta.color}50;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-subtle);">
+                <span>${escapeHtml(g.instances.join(', '))}</span>
+                <span>${g.layers} spatial layer${g.layers === 1 ? '' : 's'}</span>
+              </div>
+            </div>
+            <div class="db-bar-item-stats">
+              <strong style="color: var(--text-heading); font-size: 13px;">${g.count}</strong> <span style="font-size: 11px; color: var(--text-subtle);">(${pct}%)</span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = `
+        <div class="db-chart-columns-wrap">
+          ${columnsHtml}
+        </div>
+        <div style="margin-top: 16px;">
+          <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 10px;">
+            Connection Breakdown by Database Engine
+          </div>
+          <div class="db-bars-list">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Connections Cards
+    function renderConnectionsCards() {
+      const container = document.getElementById('connections-cards-container');
+      if (!container) return;
+      if (!currentConnections || currentConnections.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; padding: 36px 20px; text-align: center; background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: 12px;">
+            <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-heading); margin-bottom: 8px;">No Configured Databases</div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">Connect a PostgreSQL, MySQL, SQL Server, or MongoDB instance to start serving vector tiles.</p>
+            <button class="btn btn-primary btn-sm" onclick="openAddConnectionModal()">+ Add Connection</button>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      currentConnections.forEach(conn => {
+        const statusStr = String(conn.status || '').trim().toLowerCase();
+        const isLive = statusStr === 'live' || statusStr === 'connected';
+        const statusText = isLive ? 'Live' : 'Not Working';
+        const statusClass = isLive ? 'conn-status-live' : 'conn-status-offline';
+        const dotClass = isLive ? 'dot-live' : 'dot-offline';
+        const cardClass = isLive ? '' : 'conn-card-offline';
+        const retryTitle = isLive ? 'Refresh connection and sync layers' : 'Retry connecting to database';
+        const retryBtnText = isLive ? '↻ Refresh' : '↻ Retry';
+
+        html += `
+          <div class="conn-card ${cardClass}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="conn-type-badge">${escapeHtml(conn.type)}</div>
+              ${conn.source ? `<span class="conn-source-badge">${escapeHtml(conn.source)}</span>` : ''}
+            </div>
+            <div class="conn-title">${escapeHtml(conn.id)}</div>
+            ${conn.host ? `<div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px;">${escapeHtml(conn.host)}${conn.port ? ':' + conn.port : ''}${conn.database ? ' / ' + escapeHtml(conn.database) : ''}</div>` : (conn.connection_string ? `<div style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono); margin-top:2px; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${escapeHtml(conn.connection_string)}">${escapeHtml(conn.connection_string)}</div>` : '')}
+            <div class="conn-status-row ${statusClass}">
+              <span class="${dotClass}"></span>
+              <span style="font-weight:600;">${statusText}</span>
+              ${!isLive ? '<span class="status-offline-hint">(offline)</span>' : ''}
+            </div>
+            <div class="conn-footer">
+              <span>${conn.layer_count || 0} layers</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button class="btn btn-secondary btn-sm" title="${retryTitle}" onclick="refreshConnectionDirect('${escapeHtml(conn.id)}')">${retryBtnText}</button>
+                <button class="btn btn-secondary btn-sm" title="Edit Connection" onclick="openEditConnectionModal('${escapeHtml(conn.id)}')">✏️ Edit</button>
+                <button class="btn btn-secondary btn-sm" onclick="manageConnection('${escapeHtml(conn.id)}', '${escapeHtml(conn.type)}', '${escapeHtml(conn.status)}')">Manage</button>
+                <button class="btn btn-danger btn-sm" title="Remove Connection" onclick="deleteConnectionDirect(this.getAttribute('data-conn-id'))" data-conn-id="${escapeHtml(conn.id)}">🗑 Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    // Render Layers Table
+    function renderLayersTable(layersList) {
+      const tbody = document.getElementById('layers-tbody');
+      const items = layersList || Object.values(currentLayers);
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 32px 16px;">
+              No spatial layers found. Connect a spatial database to discover layers.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let html = '';
+      items.forEach(lyr => {
+        const k = lyr.id || lyr.key || '';
+        const dbName = lyr.connection_id || (k.includes('.') ? k.split('.')[0] : 'PostgreSQL');
+        const geomBadge = getGeomBadge(lyr.geometry_type || 'Line');
+
+        html += `
+          <tr data-layer-id="${escapeHtml(k)}" data-db="${escapeHtml(dbName)}">
+            <td>
+              <strong style="color:var(--text-heading);cursor:pointer;" onclick="openLayerModal('${escapeHtml(k)}')">${escapeHtml(lyr.name || lyr.table || lyr.source_layer || k)}</strong>
+            </td>
+            <td>${getDbBadge(dbName)}</td>
+            <td>${geomBadge}</td>
+            <td><span class="badge badge-status-active"><span class="badge-status-dot"></span> Active</span></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm" onclick="openLayerModal('${escapeHtml(k)}')">View</button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function updateLayersPaginationUI() {
+      const infoEl = document.getElementById('layers-pagination-info');
+      const pageDisplay = document.getElementById('layers-page-display');
+      const prevBtn = document.getElementById('btn-layers-prev');
+      const nextBtn = document.getElementById('btn-layers-next');
+
+      if (!infoEl || !pageDisplay) return;
+
+      if (layersTotal === 0) {
+        infoEl.textContent = 'Showing 0 layers';
+        pageDisplay.textContent = 'Page 1 of 1';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+
+      if (layersPageSize === 'all') {
+        infoEl.textContent = `Showing all ${layersTotal} layers of connections`;
+        pageDisplay.textContent = 'Page 1 of 1';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        return;
+      }
+
+      const start = (layersPage - 1) * layersPageSize + 1;
+      const end = Math.min(layersPage * layersPageSize, layersTotal);
+      infoEl.textContent = `Showing ${start} to ${end} of ${layersTotal} layers`;
+      pageDisplay.textContent = `Page ${layersPage} of ${layersTotalPages}`;
+
+      if (prevBtn) prevBtn.disabled = (layersPage <= 1);
+      if (nextBtn) nextBtn.disabled = (layersPage >= layersTotalPages);
+    }
+
+    function prevLayersPage() {
+      if (layersPageSize === 'all') return;
+      if (layersPage > 1) {
+        layersPage--;
+        fetchLayers(layersPage);
+      }
+    }
+
+    function nextLayersPage() {
+      if (layersPageSize === 'all') return;
+      if (layersPage < layersTotalPages) {
+        layersPage++;
+        fetchLayers(layersPage);
+      }
+    }
+
+    function changeLayersPageSize(val) {
+      if (val === 'all' || val === 'All' || val === -1 || val === '-1') {
+        layersPageSize = 'all';
+      } else {
+        layersPageSize = parseInt(val, 10) || 10;
+      }
+      layersPage = 1;
+      fetchLayers(1);
+    }
+
+    function filterLayersTable() {
+      clearTimeout(layersSearchTimer);
+      layersSearchTimer = setTimeout(() => {
+        const input = document.getElementById('layer-search-input');
+        layersSearchTerm = input ? input.value.trim() : '';
+        layersPage = 1;
+        fetchLayers(1);
+      }, 250);
+    }
+
+    function getDbBadge(dbType) {
+      const t = (dbType || '').toLowerCase();
+      if (currentConnections && Array.isArray(currentConnections)) {
+        const found = currentConnections.find(c => c && (c.id === dbType || (c.id && c.id.toLowerCase() === t)));
+        if (found && found.type) {
+          const ct = found.type.toLowerCase();
+          const label = `${escapeHtml(found.id)}`;
+          if (ct.includes('postgres')) return `<span class="badge badge-postgres" title="PostgreSQL">${label}</span>`;
+          if (ct.includes('mysql') || ct.includes('mariadb')) return `<span class="badge badge-mysql" title="MySQL">${label}</span>`;
+          if (ct.includes('mongo')) return `<span class="badge badge-mongodb" title="MongoDB">${label}</span>`;
+          if (ct.includes('sqlserver') || ct.includes('mssql')) return `<span class="badge badge-sqlserver" title="SQL Server">${label}</span>`;
+          return `<span class="badge badge-line">${label}</span>`;
+        }
+      }
+      if (t.includes('postgres')) return `<span class="badge badge-postgres">${escapeHtml(dbType)}</span>`;
+      if (t.includes('mysql') || t.includes('mariadb')) return `<span class="badge badge-mysql">${escapeHtml(dbType)}</span>`;
+      if (t.includes('mongo')) return `<span class="badge badge-mongodb">${escapeHtml(dbType)}</span>`;
+      if (t.includes('sqlserver') || t.includes('mssql')) return `<span class="badge badge-sqlserver">${escapeHtml(dbType)}</span>`;
+      return `<span class="badge badge-postgres">${escapeHtml(dbType || 'Database')}</span>`;
+    }
+
+    function getDbDisplayName(dbType) {
+      const t = (dbType || '').toLowerCase();
+      if (t.includes('postgres')) return 'PostgreSQL';
+      if (t.includes('mysql')) return 'MySQL';
+      if (t.includes('mongo')) return 'MongoDB';
+      if (t.includes('sqlserver') || t.includes('mssql')) return 'SQL Server';
+      return capitalize(dbType);
+    }
+
+    function getGeomBadge(geom) {
+      const g = (geom || '').toLowerCase();
+      if (g.includes('point')) return '<span class="badge badge-point">Point</span>';
+      if (g.includes('line')) return '<span class="badge badge-line">Line</span>';
+      if (g.includes('poly')) return '<span class="badge badge-polygon">Polygon</span>';
+      return `<span class="badge badge-line">${escapeHtml(geom)}</span>`;
+    }
+
+    // Modal Handlers
+    function openAddConnectionModal() {
+      document.getElementById('add-conn-modal').classList.add('open');
+    }
+    function closeAddConnectionModal() {
+      document.getElementById('add-conn-modal').classList.remove('open');
+    }
+
+    function openAddLayerModal() {
+      document.getElementById('add-layer-modal').classList.add('open');
+    }
+    function closeAddLayerModal() {
+      document.getElementById('add-layer-modal').classList.remove('open');
+    }
+
+    let connInputMode = 'params';
+    function setConnInputMode(mode) {
+      connInputMode = mode;
+      const paramsSec = document.getElementById('conn-params-section');
+      const uriSec = document.getElementById('conn-uri-section');
+      const btnParams = document.getElementById('btn-mode-params');
+      const btnUri = document.getElementById('btn-mode-uri');
+      if (mode === 'params') {
+        paramsSec.style.display = 'block';
+        uriSec.style.display = 'none';
+        btnParams.className = 'btn btn-primary btn-sm';
+        btnUri.className = 'btn btn-secondary btn-sm';
+      } else {
+        paramsSec.style.display = 'none';
+        uriSec.style.display = 'block';
+        btnParams.className = 'btn btn-secondary btn-sm';
+        btnUri.className = 'btn btn-primary btn-sm';
+        updateUriPlaceholder();
+      }
+    }
+
+    function sanitizeConnHostPort() {
+      const hostEl = document.getElementById('new-db-host');
+      const portEl = document.getElementById('new-db-port');
+      if (!hostEl) return;
+      let val = hostEl.value.trim();
+      if (val.includes(':')) {
+        const parts = val.split(':');
+        hostEl.value = parts[0].trim();
+        if (parts[1] && parts[1].trim() && portEl) {
+          portEl.value = parts[1].trim();
+        }
+      } else if (val.includes(',')) {
+        const parts = val.split(',');
+        hostEl.value = parts[0].trim();
+        if (parts[1] && parts[1].trim() && portEl) {
+          portEl.value = parts[1].trim();
+        }
+      }
+    }
+
+    function updateUriPlaceholder() {
+      // No placeholders
+    }
+
+    function onDbTypeChange(type) {
+      const portInput = document.getElementById('new-db-port');
+      const dbLabel = document.getElementById('lbl-db-name');
+      const sslGroup = document.getElementById('group-sslmode');
+      const mssqlOpts = document.getElementById('group-mssql-opts');
+
+      if (sslGroup) {
+        sslGroup.style.display = (type === 'postgres') ? 'block' : 'none';
+      }
+
+      if (DB_DEFAULT_PORTS[type]) {
+        portInput.value = DB_DEFAULT_PORTS[type];
+      }
+      if (mssqlOpts) {
+        mssqlOpts.style.display = (type === 'sqlserver') ? 'block' : 'none';
+      }
+      if (type === 'mongodb') {
+        dbLabel.textContent = 'Database / Collection';
+      } else {
+        dbLabel.textContent = 'Database';
+      }
+    }
+
+    function getConnPayload() {
+      const type = document.getElementById('new-db-type').value;
+      const id = document.getElementById('new-db-id').value.trim();
+
+      if (connInputMode === 'uri') {
+        const connection = document.getElementById('new-db-uri').value.trim();
+        return {
+          id,
+          type: type,
+          db_type: type,
+          database_type: type,
+          connection
+        };
+      } else {
+        sanitizeConnHostPort();
+        const host = document.getElementById('new-db-host').value.trim() || 'localhost';
+        const port = document.getElementById('new-db-port').value.trim() || (DB_DEFAULT_PORTS[type] || 5432);
+        const database = document.getElementById('new-db-name').value.trim();
+        const user = document.getElementById('new-db-user').value.trim();
+        const password = document.getElementById('new-db-pass').value;
+        const sslmode = (document.getElementById('new-db-sslmode') || {}).value || 'disable';
+        const encrypt = document.getElementById('new-db-encrypt') ? document.getElementById('new-db-encrypt').checked : true;
+        const trustCert = document.getElementById('new-db-trust-cert') ? document.getElementById('new-db-trust-cert').checked : true;
+
+        return {
+          id,
+          type: type,
+          db_type: type,
+          database_type: type,
+          host,
+          port: parseInt(port, 10) || port,
+          database,
+          user,
+          username: user,
+          password,
+          sslmode,
+          encrypt: type === 'sqlserver' ? encrypt : undefined,
+          trust_server_certificate: type === 'sqlserver' ? trustCert : undefined
+        };
+      }
+    }
+
+    function setModalAlert(msg, type = 'error') {
+      const el = document.getElementById('conn-modal-alert');
+      if (!el) return;
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+        return;
+      }
+      el.style.display = 'block';
+      if (type === 'success') {
+        el.style.background = 'rgba(74, 222, 128, 0.15)';
+        el.style.border = '1px solid rgba(74, 222, 128, 0.4)';
+        el.style.color = '#4ade80';
+      } else {
+        el.style.background = 'rgba(239, 68, 68, 0.15)';
+        el.style.border = '1px solid rgba(239, 68, 68, 0.4)';
+        el.style.color = '#f87171';
+      }
+      el.textContent = msg;
+    }
+
+    async function testConnection() {
+      const btn = document.getElementById('btn-test-conn');
+      const origText = btn.textContent;
+      btn.textContent = 'Testing...';
+      btn.disabled = true;
+      setModalAlert(null);
+
+      const payload = getConnPayload();
+
+      try {
+        const res = await fetch('/api/connections/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          const lyrSample = (data.layers && data.layers.length > 0) ? ` (Layers: ${data.layers.slice(0, 3).join(', ')}${data.layers.length > 3 ? '...' : ''})` : '';
+          setModalAlert(`✓ ${data.message}${lyrSample}`, 'success');
+          showToast(`✓ Connected in ${data.duration_ms}ms! Discovered ${data.layer_count} layers.`);
+        } else {
+          setModalAlert(`✗ ${data.error || data.message || 'Connection test failed'}`, 'error');
+          showToast(`Connection test failed: ${data.error || data.message || 'Failed'}`);
+        }
+      } catch (err) {
+        setModalAlert(`✗ Network error: ${err.message}`, 'error');
+        showToast(`Network error: ${err.message}`);
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    async function submitAddConnection() {
+      const btn = document.getElementById('btn-save-conn');
+      const origText = btn.textContent;
+      btn.textContent = 'Connecting...';
+      btn.disabled = true;
+      setModalAlert(null);
+
+      const payload = getConnPayload();
+
+      try {
+        const res = await fetch('/api/connections', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          unrecordRemovedConnectionLocally(data.id || payload.id);
+          showToast(`✓ Database "${data.id}" connected! (${data.layer_count} layers)`);
+          closeAddConnectionModal();
+          await fetchConnections();
+          await fetchAllLayers();
+          await fetchLayers();
+        } else {
+          setModalAlert(`✗ Failed to connect: ${data.error || data.message || 'Server error'}`, 'error');
+          showToast(`Failed to connect: ${data.error || data.message || 'Error'}`);
+        }
+      } catch (err) {
+        setModalAlert(`✗ Request error: ${err.message}`, 'error');
+        showToast(`Request error: ${err.message}`);
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    function manageConnection(id, type, status) {
+      activeManageDbId = id;
+      const conn = (currentConnections || []).find(c => (c.id || '').toLowerCase() === (id || '').toLowerCase());
+      const st = String(status || (conn ? conn.status : '') || 'live').trim().toLowerCase();
+      const isLive = st === 'live' || st === 'connected';
+
+      document.getElementById('manage-conn-title').textContent = id;
+      document.getElementById('manage-conn-type').textContent = type || (conn ? conn.type : 'PostgreSQL');
+      
+      const statusEl = document.getElementById('manage-conn-status');
+      if (statusEl) {
+        if (isLive) {
+          statusEl.innerHTML = '<span style="color:#34d399; font-weight:600;">● Live</span>';
+        } else {
+          statusEl.innerHTML = '<span style="color:#f87171; font-weight:600;">● Not Working (offline)</span>';
+        }
+      }
+
+      const layerCount = conn ? (conn.layer_count || (conn.layers ? conn.layers.length : 0) || 0) : 0;
+      document.getElementById('manage-conn-layers').textContent = isLive 
+        ? `${layerCount} spatial layers active`
+        : (layerCount > 0 ? `${layerCount} layer(s) registered (currently offline)` : '0 layers (offline)');
+      document.getElementById('manage-conn-modal').classList.add('open');
+    }
+
+    function closeManageConnectionModal() {
+      document.getElementById('manage-conn-modal').classList.remove('open');
+    }
+
+    function viewLayersForManagedDb() {
+      closeManageConnectionModal();
+      switchTab('layers');
+      document.getElementById('layer-search-input').value = activeManageDbId;
+      filterLayersTable();
+    }
+
+    let editConnInputMode = 'params';
+
+    function setEditConnInputMode(mode) {
+      editConnInputMode = mode;
+      const paramsSec = document.getElementById('edit-conn-params-section');
+      const uriSec = document.getElementById('edit-conn-uri-section');
+      const btnParams = document.getElementById('btn-edit-mode-params');
+      const btnUri = document.getElementById('btn-edit-mode-uri');
+      if (mode === 'params') {
+        paramsSec.style.display = 'block';
+        uriSec.style.display = 'none';
+        btnParams.className = 'btn btn-primary btn-sm';
+        btnUri.className = 'btn btn-secondary btn-sm';
+      } else {
+        paramsSec.style.display = 'none';
+        uriSec.style.display = 'block';
+        btnParams.className = 'btn btn-secondary btn-sm';
+        btnUri.className = 'btn btn-primary btn-sm';
+      }
+    }
+
+    function onEditDbTypeChange(type) {
+      const portInput = document.getElementById('edit-db-port');
+      const dbLabel = document.getElementById('lbl-edit-db-name');
+      const sslGroup = document.getElementById('edit-group-sslmode');
+      const mssqlOpts = document.getElementById('edit-group-mssql-opts');
+
+      if (sslGroup) {
+        sslGroup.style.display = (type === 'postgres') ? 'block' : 'none';
+      }
+      if (DB_DEFAULT_PORTS[type] && !portInput.value) {
+        portInput.value = DB_DEFAULT_PORTS[type];
+      }
+      if (mssqlOpts) {
+        mssqlOpts.style.display = (type === 'sqlserver') ? 'block' : 'none';
+      }
+      if (type === 'mongodb') {
+        dbLabel.textContent = 'Database / Collection';
+      } else {
+        dbLabel.textContent = 'Database';
+      }
+    }
+
+    function sanitizeEditConnHostPort() {
+      const hostEl = document.getElementById('edit-db-host');
+      const portEl = document.getElementById('edit-db-port');
+      if (!hostEl) return;
+      let val = hostEl.value.trim();
+      if (val.includes(':')) {
+        const parts = val.split(':');
+        hostEl.value = parts[0].trim();
+        if (parts[1] && parts[1].trim() && portEl) {
+          portEl.value = parts[1].trim();
+        }
+      } else if (val.includes(',')) {
+        const parts = val.split(',');
+        hostEl.value = parts[0].trim();
+        if (parts[1] && parts[1].trim() && portEl) {
+          portEl.value = parts[1].trim();
+        }
+      }
+    }
+
+    function setEditModalAlert(msg, type = 'error') {
+      const el = document.getElementById('edit-conn-modal-alert');
+      if (!el) return;
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+        return;
+      }
+      el.style.display = 'block';
+      if (type === 'success') {
+        el.style.background = 'rgba(74, 222, 128, 0.15)';
+        el.style.border = '1px solid rgba(74, 222, 128, 0.4)';
+        el.style.color = '#4ade80';
+      } else {
+        el.style.background = 'rgba(239, 68, 68, 0.15)';
+        el.style.border = '1px solid rgba(239, 68, 68, 0.4)';
+        el.style.color = '#f87171';
+      }
+      el.textContent = msg;
+    }
+
+    async function openEditConnectionModal(connId) {
+      if (!connId) return;
+      setEditModalAlert(null);
+      document.getElementById('edit-db-original-id').value = connId;
+      document.getElementById('edit-conn-modal-title').textContent = `Edit Connection: ${connId}`;
+      document.getElementById('edit-db-id').value = connId;
+      document.getElementById('edit-db-pass').value = '';
+
+      // Check current connections in memory first for quick prefill
+      const conn = (currentConnections || []).find(c => (c.id || '').toLowerCase() === connId.toLowerCase());
+      if (conn) {
+        document.getElementById('edit-db-type').value = conn.type || 'postgres';
+        onEditDbTypeChange(conn.type || 'postgres');
+        if (conn.host) document.getElementById('edit-db-host').value = conn.host;
+        if (conn.port) document.getElementById('edit-db-port').value = conn.port;
+        if (conn.database) document.getElementById('edit-db-name').value = conn.database;
+        if (conn.user) document.getElementById('edit-db-user').value = conn.user;
+      }
+
+      setEditConnInputMode('params');
+      document.getElementById('edit-conn-modal').classList.add('open');
+
+      // Fetch full details from API
+      try {
+        const res = await fetch(`/api/connections/${encodeURIComponent(connId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.id) {
+            document.getElementById('edit-db-id').value = data.id;
+            if (data.type) {
+              document.getElementById('edit-db-type').value = data.type;
+              onEditDbTypeChange(data.type);
+            }
+            if (data.payload) {
+              const p = data.payload;
+              if (p.host) document.getElementById('edit-db-host').value = p.host;
+              if (p.port) document.getElementById('edit-db-port').value = p.port;
+              if (p.database || p.dbname || p.db) document.getElementById('edit-db-name').value = p.database || p.dbname || p.db;
+              if (p.user || p.username) document.getElementById('edit-db-user').value = p.user || p.username;
+              if (p.sslmode && document.getElementById('edit-db-sslmode')) document.getElementById('edit-db-sslmode').value = p.sslmode;
+              if (p.encrypt !== undefined && document.getElementById('edit-db-encrypt')) document.getElementById('edit-db-encrypt').checked = Boolean(p.encrypt);
+              if (p.trust_server_certificate !== undefined && document.getElementById('edit-db-trust-cert')) document.getElementById('edit-db-trust-cert').checked = Boolean(p.trust_server_certificate);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Could not fetch single connection details:', e);
+      }
+    }
+
+    function closeEditConnectionModal() {
+      document.getElementById('edit-conn-modal').classList.remove('open');
+    }
+
+    function editManagedConnection() {
+      if (!activeManageDbId) return;
+      const targetId = activeManageDbId;
+      closeManageConnectionModal();
+      openEditConnectionModal(targetId);
+    }
+
+    function getEditConnPayload() {
+      const type = document.getElementById('edit-db-type').value;
+      const id = document.getElementById('edit-db-id').value.trim();
+
+      if (editConnInputMode === 'uri') {
+        const connection = document.getElementById('edit-db-uri').value.trim();
+        return {
+          id,
+          type: type,
+          db_type: type,
+          database_type: type,
+          connection
+        };
+      } else {
+        sanitizeEditConnHostPort();
+        const host = document.getElementById('edit-db-host').value.trim();
+        const port = document.getElementById('edit-db-port').value.trim();
+        const database = document.getElementById('edit-db-name').value.trim();
+        const user = document.getElementById('edit-db-user').value.trim();
+        const password = document.getElementById('edit-db-pass').value;
+        const sslmode = (document.getElementById('edit-db-sslmode') || {}).value || 'disable';
+        const encrypt = document.getElementById('edit-db-encrypt') ? document.getElementById('edit-db-encrypt').checked : true;
+        const trustCert = document.getElementById('edit-db-trust-cert') ? document.getElementById('edit-db-trust-cert').checked : true;
+
+        return {
+          id,
+          type: type,
+          db_type: type,
+          database_type: type,
+          host,
+          port: port ? (parseInt(port, 10) || port) : undefined,
+          database,
+          user,
+          username: user,
+          password: password || undefined,
+          sslmode,
+          encrypt: type === 'sqlserver' ? encrypt : undefined,
+          trust_server_certificate: type === 'sqlserver' ? trustCert : undefined
+        };
+      }
+    }
+
+    async function testEditConnection() {
+      const btn = document.getElementById('btn-test-edit-conn');
+      const origText = btn.textContent;
+      btn.textContent = 'Testing...';
+      btn.disabled = true;
+      setEditModalAlert(null);
+
+      const payload = getEditConnPayload();
+
+      try {
+        const res = await fetch('/api/connections/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          const lyrSample = (data.layers && data.layers.length > 0) ? ` (Layers: ${data.layers.slice(0, 3).join(', ')}${data.layers.length > 3 ? '...' : ''})` : '';
+          setEditModalAlert(`✓ ${data.message}${lyrSample}`, 'success');
+          showToast(`✓ Connected in ${data.duration_ms}ms! Discovered ${data.layer_count} layers.`);
+        } else {
+          setEditModalAlert(`✗ ${data.error || data.message || 'Connection test failed'}`, 'error');
+          showToast(`Connection test failed: ${data.error || data.message || 'Failed'}`);
+        }
+      } catch (err) {
+        setEditModalAlert(`✗ Network error: ${err.message}`, 'error');
+        showToast(`Network error: ${err.message}`);
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    async function submitEditConnection() {
+      const originalId = document.getElementById('edit-db-original-id').value;
+      const btn = document.getElementById('btn-save-edit-conn');
+      const origText = btn.textContent;
+      btn.textContent = 'Saving...';
+      btn.disabled = true;
+      setEditModalAlert(null);
+
+      const payload = getEditConnPayload();
+
+      try {
+        const res = await fetch(`/api/connections/${encodeURIComponent(originalId)}/edit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          unrecordRemovedConnectionLocally(originalId);
+          unrecordRemovedConnectionLocally(data.id || payload.id);
+          showToast(`✓ Database "${data.id || originalId}" updated successfully! (${data.layer_count} layers)`);
+          closeEditConnectionModal();
+          await fetchConnections();
+          await fetchAllLayers();
+          await fetchLayers();
+        } else {
+          setEditModalAlert(`✗ Failed to update: ${data.error || data.message || 'Server error'}`, 'error');
+          showToast(`Failed to update: ${data.error || data.message || 'Error'}`);
+        }
+      } catch (err) {
+        setEditModalAlert(`✗ Request error: ${err.message}`, 'error');
+        showToast(`Request error: ${err.message}`);
+      } finally {
+        btn.textContent = origText;
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteConnectionDirect(connId) {
+      if (!connId) return;
+      if (!confirm(`Are you sure you want to remove database connection "${connId}"?\n\nThis will disconnect the database and remove all its spatial layers.`)) {
+        return;
+      }
+      showToast(`Removing database connection "${connId}"...`);
+
+      const keyToUse = currentApiKey || getCookie('dbtile_api_key') || localStorage.getItem('dbtile_api_key') || '';
+      const authHeaders = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      };
+      if (keyToUse) {
+        authHeaders['X-API-Key'] = keyToUse;
+      }
+
+      let success = false;
+      let errorMsg = '';
+      const keyParam = keyToUse ? `?api_key=${encodeURIComponent(keyToUse)}` : '';
+
+      try {
+        // 1. Try DELETE /api/connections/{id}
+        let res = await fetch(`/api/connections/${encodeURIComponent(connId)}${keyParam}`, {
+          method: 'DELETE',
+          headers: authHeaders,
+          credentials: 'include'
+        });
+
+        // 2. Fallback to POST /api/connections/{id}/delete if DELETE is blocked
+        if (!res.ok && (res.status === 405 || res.status === 404)) {
+          res = await fetch(`/api/connections/${encodeURIComponent(connId)}/delete${keyParam}`, {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({ id: connId }),
+            credentials: 'include'
+          });
+        }
+
+        // 3. Fallback to POST /api/connections/delete
+        if (!res.ok && (res.status === 405 || res.status === 404)) {
+          res = await fetch(`/api/connections/delete${keyParam}`, {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({ id: connId }),
+            credentials: 'include'
+          });
+        }
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok || (data && data.status === 'success')) {
+          success = true;
+        } else {
+          errorMsg = data.error || data.message || `Server returned ${res.status} ${res.statusText}`;
+        }
+      } catch (err) {
+        errorMsg = err.message || 'Network error occurred';
+      }
+
+      if (success) {
+        recordRemovedConnectionLocally(connId);
+        showToast(`✓ Database "${connId}" removed successfully. Refreshing page...`);
+        // Optimistically remove from state
+        currentConnections = currentConnections.filter(c => c.id !== connId && c.id.toLowerCase() !== connId.toLowerCase());
+        renderConnectionsCards();
+        renderDbTypesBarGraph();
+
+        const badgeEl = document.getElementById('nav-badge-connections');
+        const statEl = document.getElementById('stat-connections');
+        if (badgeEl) badgeEl.textContent = currentConnections.length;
+        if (statEl) statEl.textContent = currentConnections.length;
+
+        // Refresh entire page with cache-busting query parameter
+        setTimeout(() => {
+          try {
+            const u = new URL(window.location.href);
+            u.searchParams.set('_nocache', Date.now().toString());
+            u.hash = 'connections';
+            window.location.replace(u.toString());
+          } catch (e) {
+            window.location.reload();
+          }
+        }, 350);
+      } else {
+        showToast(`Failed to remove connection: ${errorMsg}`);
+        alert(`Failed to remove database connection "${connId}":\n\n${errorMsg}`);
+      }
+    }
+
+    async function deleteManagedConnection() {
+      if (!activeManageDbId) return;
+      const targetId = activeManageDbId;
+      closeManageConnectionModal();
+      await deleteConnectionDirect(targetId);
+    }
+
+    async function refreshManagedConnection() {
+      if (!activeManageDbId) return;
+      const btn = document.getElementById('btn-refresh-managed-conn');
+      const origText = btn ? btn.textContent : '↻ Refresh Connection';
+      if (btn) {
+        btn.textContent = 'Refreshing...';
+        btn.disabled = true;
+      }
+      try {
+        const res = await fetch(`/api/connections/${encodeURIComponent(activeManageDbId)}/refresh`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          showToast(`✓ Database "${activeManageDbId}" refreshed: ${data.layer_count || 0} layers active`);
+          await fetchConnections();
+          await fetchAllLayers();
+          await fetchLayers();
+          document.getElementById('manage-conn-layers').textContent = `${data.layer_count || 0} layers active`;
+        } else {
+          showToast(`Refresh error: ${data.error || data.message || 'Failed'}`);
+        }
+      } catch (err) {
+        showToast(`Network error: ${err.message}`);
+      } finally {
+        if (btn) {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    async function refreshConnectionDirect(connId) {
+      if (!connId) return;
+      showToast(`Refreshing database "${connId}"...`);
+      try {
+        const res = await fetch(`/api/connections/${encodeURIComponent(connId)}/refresh`, { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          showToast(`✓ Database "${connId}" refreshed: ${data.layer_count || 0} layers active`);
+          await fetchConnections();
+          await fetchAllLayers();
+          await fetchLayers();
+        } else {
+          showToast(`Refresh error: ${data.error || data.message || 'Failed'}`);
+        }
+      } catch (err) {
+        showToast(`Network error: ${err.message}`);
+      }
+    }
+
+    async function refreshAllConnections() {
+      const btn = document.getElementById('btn-refresh-all-conns');
+      const origText = btn ? btn.innerHTML : '<span>↻ Refresh All</span>';
+      if (btn) {
+        btn.innerHTML = '<span>Refreshing...</span>';
+        btn.disabled = true;
+      }
+      showToast('Refreshing all database connections and layers...');
+      try {
+        const res = await fetch('/api/connections/refresh', { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          showToast(`✓ ${data.message || 'All connections refreshed'}`);
+          await fetchConnections();
+          await fetchAllLayers();
+          await fetchLayers();
+        } else {
+          showToast(`Refresh error: ${data.error || data.message || 'Failed'}`);
+        }
+      } catch (err) {
+        showToast(`Network error: ${err.message}`);
+      } finally {
+        if (btn) {
+          btn.innerHTML = origText;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    // Layer Detail Drawer / Modal
+    function openLayerModal(layerId) {
+      activeModalLayerID = layerId;
+      const cleanName = layerId.includes('.') ? layerId.split('.').pop() : layerId;
+      document.getElementById('layer-modal-title').textContent = capitalize(cleanName);
+
+      const preset = LAYER_PRESETS[cleanName.toLowerCase()] || {};
+      const lyr = currentLayers[layerId] || {};
+
+      const dbText = preset.db ? preset.db.split(' / ')[0] : (layerId.includes('.') ? getDbDisplayName(layerId.split('.')[0]) : 'PostgreSQL');
+      document.getElementById('layer-modal-db').textContent = dbText;
+      document.getElementById('layer-modal-geom').textContent = lyr.geometry_type || preset.geom || 'LineString';
+      document.getElementById('layer-modal-srid').textContent = lyr.srid || preset.srid || 4326;
+      document.getElementById('layer-modal-features').textContent = preset.features || '10,000+';
+      document.getElementById('layer-modal-bounds').innerHTML = (preset.bounds || '72.00, 15.00\n80.00, 23.00').replace('\n', '<br>');
+
+      const origin = window.location.origin;
+      const tileUrl = `/api/tiles/${layerId}/{z}/{x}/{y}.mvt`;
+      document.getElementById('layer-modal-tileurl').textContent = tileUrl;
+
+      document.getElementById('layer-detail-modal').classList.add('open');
+    }
+
+    function closeLayerModal() {
+      document.getElementById('layer-detail-modal').classList.remove('open');
+    }
+
+    function copyModalTileURL() {
+      const url = document.getElementById('layer-modal-tileurl').textContent;
+      navigator.clipboard.writeText(window.location.origin + url);
+      showToast('Tile URL copied to clipboard!');
+    }
+
+    function openLayerInMapFromModal() {
+      closeLayerModal();
+      if (activeModalLayerID) {
+        openMapForLayer(activeModalLayerID);
+      }
+    }
+
+    function capitalize(s) {
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // Mercator to Lon/Lat helper
+    function mercatorToLonLat(x, y) {
+      const lon = (x * 180.0) / 20037508.3427892;
+      let lat = (y * 180.0) / 20037508.3427892;
+      lat = (180.0 / Math.PI) * (2.0 * Math.atan(Math.exp((lat * Math.PI) / 180.0)) - Math.PI / 2.0);
+      return [lon, lat];
+    }
+
+    // 4. Map Preview Handling
+    function populateMapLayerSelect() {
+      const select = document.getElementById('map-layer-select');
+      if (!select) return;
+      const existing = select.value || selectedMapLayer;
+      select.innerHTML = '';
+
+      const sourceMap = Object.keys(allLayersMap).length > 0 ? allLayersMap : currentLayers;
+      const keys = Object.keys(sourceMap).sort();
+      if (keys.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No spatial layers available';
+        opt.disabled = true;
+        select.appendChild(opt);
+        return;
+      }
+      keys.forEach(k => {
+        const lyr = sourceMap[k] || {};
+        const opt = document.createElement('option');
+        opt.value = k;
+        const geom = lyr.geometry_type ? ` (${lyr.geometry_type})` : '';
+        const conn = lyr.connection_id ? ` • ${lyr.connection_id}` : '';
+        opt.textContent = `${k}${geom}${conn}`;
+        select.appendChild(opt);
+      });
+
+      if (existing && keys.includes(existing)) {
+        select.value = existing;
+      }
+    }
+
+    function openMapForLayer(layerId) {
+      selectedMapLayer = layerId;
+      const select = document.getElementById('map-layer-select');
+      if (select) select.value = layerId;
+      switchTab('map');
+      loadSelectedLayerOnMap();
+    }
+
+    let basemapLayer = null;
+    let vectorTileLayer = null;
+    let popupOverlay = null;
+
+    function initOrResizeMap() {
+      if (!mapInstance) {
+        initOpenLayersMap();
+      } else {
+        setTimeout(() => mapInstance.updateSize(), 100);
+      }
+    }
+
+    function changeBasemap(type) {
+      if (!basemapLayer) return;
+      basemapLayer.setVisible(type !== 'none');
+    }
+
+    function initOpenLayersMap() {
+      const container = document.getElementById('map-container');
+      if (!container) return;
+
+      const popupEl = document.getElementById('ol-popup');
+      if (popupEl) {
+        popupOverlay = new ol.Overlay({
+          element: popupEl,
+          positioning: 'bottom-center',
+          stopEvent: true,
+          offset: [0, -10],
+          autoPan: {
+            animation: {
+              duration: 250
+            }
+          }
+        });
+      }
+
+      // OpenLayers OpenStreetMap Basemap
+      basemapLayer = new ol.layer.Tile({
+        source: new ol.source.OSM(),
+        zIndex: 0
+      });
+
+      const view = new ol.View({
+        center: ol.proj.fromLonLat([73.78, 20.00]),
+        zoom: 12,
+        minZoom: 0,
+        maxZoom: 22
+      });
+
+      mapInstance = new ol.Map({
+        target: 'map-container',
+        layers: [basemapLayer],
+        view: view,
+        overlays: popupOverlay ? [popupOverlay] : []
+      });
+
+      view.on('change:resolution', () => {
+        const z = Math.round(view.getZoom() || 0);
+        const zEl = document.getElementById('map-zoom-display');
+        if (zEl) zEl.textContent = `Zoom: ${z}`;
+        const hudZ = document.getElementById('hud-layer-zoom');
+        if (hudZ) hudZ.textContent = z;
+      });
+
+      mapInstance.on('pointermove', (e) => {
+        if (e.dragging) return;
+        const coords = ol.proj.toLonLat(e.coordinate);
+        const z = Math.floor(view.getZoom() || 0);
+        const tileCoords = lngLatToTile(coords[0], coords[1], z);
+        const zxyStr = `${z}/${tileCoords.x}/${tileCoords.y}`;
+        const barActiveTile = document.getElementById('bar-active-tile');
+        if (barActiveTile) {
+          barActiveTile.textContent = zxyStr;
+          const select = document.getElementById('map-layer-select');
+          const layerId = select ? select.value : selectedMapLayer;
+          if (layerId) {
+            barActiveTile.title = `Live tile: /tiles/${layerId}/${zxyStr}.pbf (click to copy)`;
+            barActiveTile.style.cursor = 'pointer';
+            barActiveTile.onclick = () => {
+              const liveUrl = `${window.location.origin}/tiles/${layerId}/${zxyStr}.pbf`;
+              navigator.clipboard.writeText(liveUrl);
+              showToast(`Copied live tile URL: ${liveUrl}`);
+            };
+          }
+        }
+
+        if (vectorTileLayer) {
+          const hit = mapInstance.hasFeatureAtPixel(e.pixel);
+          mapInstance.getTargetElement().style.cursor = hit ? 'pointer' : '';
+        }
+      });
+
+      mapInstance.on('click', (e) => {
+        let clickedFeature = null;
+        mapInstance.forEachFeatureAtPixel(e.pixel, (feat) => {
+          if (!clickedFeature) clickedFeature = feat;
+        });
+
+        if (clickedFeature && popupOverlay) {
+          const props = clickedFeature.getProperties() || {};
+          const idVal = clickedFeature.getId() || props.id || props.gid || 'N/A';
+          const nameVal = props.name || props.title || props.id || 'Unnamed';
+          const geomType = clickedFeature.getGeometry() ? clickedFeature.getGeometry().getType() : 'Geometry';
+
+          let propRows = '';
+          let count = 0;
+          for (const [k, v] of Object.entries(props)) {
+            if (k === 'geometry' || k === 'layer') continue;
+            if (count++ > 6) break;
+            propRows += `<div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:var(--text-muted);">${escapeHtml(k)}:</span> <strong style="color:var(--text-heading);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(String(v))}</strong></div>`;
+          }
+
+          const popupContent = document.getElementById('ol-popup-content');
+          if (popupContent) {
+            popupContent.innerHTML = `
+              <div style="font-family:var(--font-body);font-size:12px;padding:2px;">
+                <div style="font-weight:700;color:var(--primary);font-size:13px;margin-bottom:6px;border-bottom:1px solid var(--border-subtle);padding-bottom:4px;display:flex;justify-content:space-between;">
+                  <span>Feature Info</span>
+                  <span style="color:var(--accent);font-size:11px;">${escapeHtml(geomType)}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">ID:</span> <strong style="color:var(--text-heading);">${escapeHtml(String(idVal))}</strong></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-muted);">Name:</span> <strong style="color:var(--text-heading);">${escapeHtml(String(nameVal))}</strong></div>
+                  ${propRows}
+                </div>
+              </div>
+            `;
+          }
+          popupOverlay.setPosition(e.coordinate);
+          const p = document.getElementById('ol-popup');
+          if (p) p.style.display = 'block';
+        } else if (popupOverlay) {
+          popupOverlay.setPosition(undefined);
+          const p = document.getElementById('ol-popup');
+          if (p) p.style.display = 'none';
+        }
+      });
+
+      const popupCloser = document.getElementById('ol-popup-closer');
+      if (popupCloser) {
+        popupCloser.onclick = function() {
+          if (popupOverlay) popupOverlay.setPosition(undefined);
+          const p = document.getElementById('ol-popup');
+          if (p) p.style.display = 'none';
+          return false;
+        };
+      }
+
+      loadSelectedLayerOnMap();
+    }
+
+    function lngLatToTile(lon, lat, zoom) {
+      const x = Math.floor((lon + 180) / 360 * Math.pow(2, zoom));
+      const latRad = lat * Math.PI / 180;
+      const y = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * Math.pow(2, zoom));
+      return { x: Math.max(0, x), y: Math.max(0, y) };
+    }
+
+    const olPolygonStyle = new ol.style.Style({
+      fill: new ol.style.Fill({
+        color: 'rgba(239, 68, 68, 0.35)'
+      }),
+      stroke: new ol.style.Stroke({
+        color: '#ef4444',
+        width: 1.5
+      })
+    });
+
+    const olLineStyle = new ol.style.Style({
+      stroke: new ol.style.Stroke({
+        color: '#ef4444',
+        width: 2.5
+      })
+    });
+
+    const olPointStyle = new ol.style.Style({
+      image: new ol.style.Circle({
+        radius: 5,
+        fill: new ol.style.Fill({ color: '#ef4444' }),
+        stroke: new ol.style.Stroke({ color: '#ffffff', width: 1.5 })
+      })
+    });
+
+    function getOpenLayersFeatureStyle(feature) {
+      const geom = feature.getGeometry();
+      if (!geom) return olPolygonStyle;
+      const type = geom.getType();
+      if (type.includes('Polygon')) return olPolygonStyle;
+      if (type.includes('Line')) return olLineStyle;
+      if (type.includes('Point')) return olPointStyle;
+      return olPolygonStyle;
+    }
+
+    function getMapSelectedTileUrl(format) {
+      const select = document.getElementById('map-layer-select');
+      const layerId = select ? select.value : selectedMapLayer;
+      if (!layerId) return '';
+      const lyr = currentLayers[layerId] || {};
+
+      const fmt = format || (document.getElementById('map-tile-format-select') ? document.getElementById('map-tile-format-select').value : 'pbf');
+      if (fmt === 'mvt') {
+        return `/api/tiles/${layerId}/{z}/{x}/{y}.mvt`;
+      } else if (fmt === 'geojson') {
+        return `/tiles/${layerId}/{z}/{x}/{y}.geojson`;
+      }
+      return lyr.tile_url ? lyr.tile_url : `/tiles/${layerId}/{z}/{x}/{y}.pbf`;
+    }
+
+    function updateMapTileUrlDisplay() {
+      const select = document.getElementById('map-layer-select');
+      const layerId = select ? select.value : selectedMapLayer;
+      if (!layerId) return;
+
+      const relUrl = getMapSelectedTileUrl();
+      const origin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
+      const fullUrl = relUrl.startsWith('http') ? relUrl : `${origin}${relUrl}`;
+
+      const codeEl = document.getElementById('map-selected-tile-url');
+      if (codeEl) {
+        codeEl.textContent = fullUrl;
+        codeEl.title = `Click to copy full URL: ${fullUrl}`;
+      }
+
+      const hudUrlEl = document.getElementById('hud-layer-tileurl');
+      if (hudUrlEl) {
+        hudUrlEl.textContent = fullUrl;
+        hudUrlEl.title = `Click to copy full URL: ${fullUrl}`;
+      }
+
+      const recUrlEl = document.getElementById('hud-layer-recordsurl');
+      if (recUrlEl) {
+        recUrlEl.href = `${origin}/api/records/${encodeURIComponent(layerId)}/items`;
+      }
+    }
+
+    function copyMapSelectedTileUrl(mode = 'full') {
+      const relUrl = getMapSelectedTileUrl();
+      if (!relUrl) return;
+      const origin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
+      const fullUrl = relUrl.startsWith('http') ? relUrl : `${origin}${relUrl}`;
+      const urlToCopy = (mode === 'rel') ? relUrl : fullUrl;
+
+      navigator.clipboard.writeText(urlToCopy);
+      showToast(`Copied ${mode === 'rel' ? 'relative path' : 'full URL'}: ${urlToCopy}`);
+    }
+
+    function resetMapView() {
+      loadSelectedLayerOnMap();
+      showToast('Map preview refreshed');
+    }
+
+    async function loadSelectedLayerOnMap() {
+      const select = document.getElementById('map-layer-select');
+      const layerId = select ? select.value : selectedMapLayer;
+      if (!mapInstance || !layerId) return;
+      selectedMapLayer = layerId;
+
+      const cleanName = layerId.includes('.') ? layerId.split('.').pop() : layerId;
+      const preset = LAYER_PRESETS[cleanName.toLowerCase()] || {};
+      const lyr = currentLayers[layerId] || {};
+
+      // Update Layer HUD overlay
+      const hudName = document.getElementById('hud-layer-name');
+      if (hudName) hudName.textContent = cleanName;
+      const hudDb = preset.db ? preset.db.split(' / ')[0] : (layerId.includes('.') ? getDbDisplayName(layerId.split('.')[0]) : 'PostgreSQL');
+      const hudDbEl = document.getElementById('hud-layer-db');
+      if (hudDbEl) hudDbEl.textContent = hudDb;
+      const hudFeat = document.getElementById('hud-layer-features');
+      if (hudFeat) hudFeat.textContent = preset.features || (lyr.features ? (typeof lyr.features === 'number' ? lyr.features.toLocaleString() : lyr.features) : 'Available');
+
+      if (vectorTileLayer) {
+        mapInstance.removeLayer(vectorTileLayer);
+        vectorTileLayer = null;
+      }
+
+      if (popupOverlay) {
+        popupOverlay.setPosition(undefined);
+        const p = document.getElementById('ol-popup');
+        if (p) p.style.display = 'none';
+      }
+
+      const tileUrl = lyr.tile_url ? (lyr.tile_url.startsWith('http') ? lyr.tile_url : `${window.location.origin}${lyr.tile_url}`) : `${window.location.origin}/tiles/${layerId}/{z}/{x}/{y}.pbf`;
+      updateMapTileUrlDisplay();
+
+      const vtSource = new ol.source.VectorTile({
+        format: new ol.format.MVT(),
+        url: tileUrl,
+        minZoom: lyr.minzoom !== undefined ? lyr.minzoom : 0,
+        maxZoom: lyr.maxzoom !== undefined ? lyr.maxzoom : 22
+      });
+
+      vectorTileLayer = new ol.layer.VectorTile({
+        source: vtSource,
+        style: getOpenLayersFeatureStyle,
+        zIndex: 10
+      });
+
+      mapInstance.addLayer(vectorTileLayer);
+
+      // Zoom to layer bounds if available
+      if (lyr.bounds && Array.isArray(lyr.bounds) && lyr.bounds.length === 4) {
+        const [w, s, e, n] = lyr.bounds;
+        const isGlobal = (w <= -170 && e >= 170 && s <= -80 && n >= 80);
+        if (!isGlobal && Math.abs(w) <= 180 && Math.abs(e) <= 180 && Math.abs(s) <= 90 && Math.abs(n) <= 90 && (w !== e || s !== n)) {
+          const extent = ol.proj.transformExtent([w, s, e, n], 'EPSG:4326', 'EPSG:3857');
+          mapInstance.getView().fit(extent, { padding: [40, 40, 40, 40], maxZoom: 16 });
+        } else {
+          fitDefaultBounds(layerId);
+        }
+      } else {
+        fetch(`/${layerId}.json`)
+          .then(res => res.json())
+          .then(data => {
+            if (data && data.bounds) {
+              const b = data.bounds;
+              const isGlobal = Math.abs(b[0] - (-20037508.3427892)) < 10000;
+              if (!isGlobal) {
+                if (Math.abs(b[0]) > 180 || Math.abs(b[1]) > 90) {
+                  mapInstance.getView().fit(b, { padding: [40, 40, 40, 40], maxZoom: 16 });
+                } else {
+                  const extent = ol.proj.transformExtent(b, 'EPSG:4326', 'EPSG:3857');
+                  mapInstance.getView().fit(extent, { padding: [40, 40, 40, 40], maxZoom: 16 });
+                }
+              } else {
+                fitDefaultBounds(layerId);
+              }
+            } else {
+              fitDefaultBounds(layerId);
+            }
+          })
+          .catch(() => {
+            fitDefaultBounds(layerId);
+          });
+      }
+
+      const featCount = document.getElementById('bar-features-count');
+      if (featCount) featCount.textContent = 'Active';
+      const lastResp = document.getElementById('bar-last-response');
+      if (lastResp) lastResp.textContent = '< 50ms';
+    }
+
+    function fitDefaultBounds(layerId) {
+      if (!mapInstance) return;
+      const lLower = (layerId || '').toLowerCase();
+      let target = [68.0, 8.0, 97.0, 37.0];
+      if (lLower.includes('delhi')) target = [76.85, 28.40, 77.35, 28.90];
+      else if (lLower.includes('nashik')) target = [73.65, 19.85, 73.95, 20.15];
+      else if (lLower.includes('large') || lLower.includes('polygon') || lLower.includes('line') || lLower.includes('point')) target = [71.0, 14.0, 80.5, 24.0];
+      const extent = ol.proj.transformExtent(target, 'EPSG:4326', 'EPSG:3857');
+      mapInstance.getView().fit(extent, { padding: [40, 40, 40, 40], maxZoom: 14 });
+    }
+
+
+    // 5. Tile URL View & Full Catalog Management
+    async function fetchAllLayers() {
+      try {
+        let res = await fetch(`/api/layers?_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: {
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache'
+          }
+        });
+        if (!res.ok) {
+          res = await fetch(`/index.json?_t=${Date.now()}`);
+        }
+        if (res.ok) {
+          const data = await res.json();
+          allLayersList = [];
+          allLayersMap = {};
+          const removed = getRemovedConnsFromLocal();
+
+          let rawList = [];
+          if (Array.isArray(data)) {
+            rawList = data;
+          } else if (data && Array.isArray(data.data)) {
+            rawList = data.data;
+          } else if (data && typeof data === 'object') {
+            Object.keys(data).forEach(k => {
+              if (k === 'status' || k === 'page' || k === 'limit' || k === 'total' || k === 'total_pages' || k === 'data') return;
+              rawList.push({ id: k, key: k, ...(data[k] || {}) });
+            });
+          }
+
+          rawList.forEach(item => {
+            if (!item) return;
+            const id = item.id || item.key || (item.table ? (item.schema ? `${item.schema}.${item.table}` : item.table) : null);
+            if (id) {
+              const cid = (item.connection_id || id.split('.')[0] || '').trim().toLowerCase();
+              if (removed.has(cid)) return;
+
+              if (!item.id) item.id = id;
+              allLayersList.push(item);
+              allLayersMap[id] = item;
+              currentLayers[id] = item;
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Could not fetch all layers catalog:', err);
+      }
+
+      // If no layers returned, fallback to known presets
+      if (allLayersList.length === 0) {
+        const presetKeys = Object.keys(LAYER_PRESETS);
+        presetKeys.forEach(k => {
+          const item = { id: k, key: k, ...(LAYER_PRESETS[k] || {}) };
+          allLayersList.push(item);
+          allLayersMap[k] = item;
+          currentLayers[k] = item;
+        });
+      }
+
+      // Sort layers alphabetically by ID
+      allLayersList.sort((a, b) => (a.id || '').localeCompare(b.id || ''));
+
+      populateMapLayerSelect();
+      renderTileUrlLayerSelect();
+    }
+
+    function getTileUrlFilteredLayers() {
+      let list = allLayersList;
+      if (!list || list.length === 0) {
+        list = Object.keys(currentLayers).map(k => currentLayers[k] || { id: k, key: k });
+      }
+      if (tileUrlSearchTerm) {
+        const q = tileUrlSearchTerm.toLowerCase();
+        list = list.filter(lyr => {
+          const id = (lyr.id || lyr.key || '').toLowerCase();
+          const tbl = (lyr.table || '').toLowerCase();
+          const sch = (lyr.schema || '').toLowerCase();
+          const conn = (lyr.connection_id || lyr.db || '').toLowerCase();
+          const geom = (lyr.geometry_type || '').toLowerCase();
+          return id.includes(q) || tbl.includes(q) || sch.includes(q) || conn.includes(q) || geom.includes(q);
+        });
+      }
+      return list;
+    }
+
+    function populateTileUrlLayerSelect() {
+      renderTileUrlLayerSelect();
+    }
+
+    function renderTileUrlLayerSelect() {
+      const select = document.getElementById('tile-url-layer-select');
+      if (!select) return;
+
+      const filtered = getTileUrlFilteredLayers();
+      const totalFiltered = filtered.length;
+      const totalAll = allLayersList.length || Object.keys(currentLayers).length;
+
+      // Update total count indicator in header
+      const countEl = document.getElementById('tile-url-total-count');
+      if (countEl) {
+        if (tileUrlSearchTerm) {
+          countEl.textContent = `${totalFiltered} of ${totalAll} match`;
+        } else {
+          countEl.textContent = `${totalAll} total layers`;
+        }
+      }
+
+      // Calculate pagination
+      let pageSize = tileUrlPageSize === 'all' ? Math.max(1, totalFiltered) : parseInt(tileUrlPageSize, 10);
+      if (isNaN(pageSize) || pageSize <= 0) pageSize = Math.max(1, totalFiltered);
+
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
+      if (tileUrlPage > totalPages) tileUrlPage = totalPages;
+      if (tileUrlPage < 1) tileUrlPage = 1;
+
+      let pageItems = filtered;
+      if (tileUrlPageSize !== 'all') {
+        const start = (tileUrlPage - 1) * pageSize;
+        pageItems = filtered.slice(start, start + pageSize);
+      }
+
+      // Populate <select> dropdown options
+      select.innerHTML = '';
+      if (pageItems.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = tileUrlSearchTerm ? `No layers match "${tileUrlSearchTerm}"` : 'No spatial layers found';
+        opt.disabled = true;
+        select.appendChild(opt);
+      } else {
+        pageItems.forEach(lyr => {
+          const opt = document.createElement('option');
+          const id = lyr.id || lyr.key;
+          opt.value = id;
+          const geom = lyr.geometry_type ? ` [${lyr.geometry_type}]` : '';
+          const conn = lyr.connection_id ? ` • ${lyr.connection_id}` : (lyr.db ? ` • ${lyr.db}` : '');
+          const tableInfo = lyr.table && lyr.table !== id ? ` (${lyr.schema ? lyr.schema + '.' : ''}${lyr.table})` : '';
+          opt.textContent = `${id}${tableInfo}${geom}${conn}`;
+          select.appendChild(opt);
+        });
+      }
+
+      // Maintain active selection
+      const availableIds = pageItems.map(l => l.id || l.key);
+      if (selectedTileUrlLayer && availableIds.includes(selectedTileUrlLayer)) {
+        select.value = selectedTileUrlLayer;
+      } else if (pageItems.length > 0) {
+        selectedTileUrlLayer = pageItems[0].id || pageItems[0].key;
+        select.value = selectedTileUrlLayer;
+      }
+
+      // Update Pagination Controls
+      updateTileUrlPaginationUI(totalFiltered, totalPages);
+
+      // Refresh Displayed URLs, Examples & Client Snippet
+      updateTileURLView();
+    }
+
+    function updateTileUrlPaginationUI(totalFiltered, totalPages) {
+      const pageInfo = document.getElementById('tile-url-page-info');
+      const pageDisp = document.getElementById('tile-url-page-display');
+      const prevBtn = document.getElementById('btn-tile-url-prev');
+      const nextBtn = document.getElementById('btn-tile-url-next');
+
+      if (tileUrlPageSize === 'all') {
+        if (pageInfo) pageInfo.textContent = `Showing all ${totalFiltered} layers`;
+        if (pageDisp) pageDisp.textContent = 'All';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+      } else {
+        const pageSize = parseInt(tileUrlPageSize, 10);
+        const start = totalFiltered === 0 ? 0 : (tileUrlPage - 1) * pageSize + 1;
+        const end = Math.min(tileUrlPage * pageSize, totalFiltered);
+        if (pageInfo) pageInfo.textContent = `Showing ${start}–${end} of ${totalFiltered} layers`;
+        if (pageDisp) pageDisp.textContent = `${tileUrlPage} / ${totalPages}`;
+        if (prevBtn) prevBtn.disabled = tileUrlPage <= 1;
+        if (nextBtn) nextBtn.disabled = tileUrlPage >= totalPages;
+      }
+    }
+
+    function onTileUrlLayerSearch(val) {
+      tileUrlSearchTerm = (val || '').trim();
+      tileUrlPage = 1;
+      const clearBtn = document.getElementById('tile-url-layer-search-clear');
+      if (clearBtn) {
+        clearBtn.style.display = tileUrlSearchTerm ? 'block' : 'none';
+      }
+      renderTileUrlLayerSelect();
+    }
+
+    function clearTileUrlLayerSearch() {
+      const input = document.getElementById('tile-url-layer-search');
+      if (input) input.value = '';
+      onTileUrlLayerSearch('');
+    }
+
+    function changeTileUrlPageSize(size) {
+      tileUrlPageSize = size;
+      tileUrlPage = 1;
+      renderTileUrlLayerSelect();
+    }
+
+    function prevTileUrlPage() {
+      if (tileUrlPage > 1) {
+        tileUrlPage--;
+        renderTileUrlLayerSelect();
+      }
+    }
+
+    function nextTileUrlPage() {
+      const filtered = getTileUrlFilteredLayers();
+      const pageSize = parseInt(tileUrlPageSize, 10);
+      const totalPages = Math.ceil(filtered.length / pageSize);
+      if (tileUrlPage < totalPages) {
+        tileUrlPage++;
+        renderTileUrlLayerSelect();
+      }
+    }
+
+    function onTileUrlSelectChange() {
+      const select = document.getElementById('tile-url-layer-select');
+      if (select && select.value) {
+        selectedTileUrlLayer = select.value;
+      }
+      updateTileURLView();
+    }
+
+    function openTileUrlForLayer(layerId) {
+      selectedTileUrlLayer = layerId;
+      switchTab('tile-urls');
+      renderTileUrlLayerSelect();
+    }
+
+    function updateTileURLView() {
+      const layerSelect = document.getElementById('tile-url-layer-select');
+      const layerId = layerSelect ? (layerSelect.value || selectedTileUrlLayer || 'roads') : (selectedTileUrlLayer || 'roads');
+      selectedTileUrlLayer = layerId;
+
+      const format = document.querySelector('input[name="tile-format"]:checked')?.value || 'mvt';
+      const origin = window.location.origin;
+
+      // Update active layer pill badge in header
+      const badge = document.getElementById('tile-url-selected-badge');
+      if (badge) badge.textContent = layerId;
+
+      let template = '';
+      let example = '';
+      if (format === 'mvt') {
+        template = `${origin}/api/tiles/${layerId}/{z}/{x}/{y}.mvt`;
+        example = `${origin}/api/tiles/${layerId}/12/3012/1942.mvt`;
+      } else {
+        template = `${origin}/${layerId}.json`;
+        example = `${origin}/${layerId}.json`;
+      }
+
+      const dispEl = document.getElementById('tile-url-display');
+      if (dispEl) dispEl.textContent = template;
+      const exEl = document.getElementById('tile-url-example');
+      if (exEl) exEl.textContent = example;
+
+      // Look up layer metadata for client snippet and inspector
+      const lyr = allLayersMap[layerId] || currentLayers[layerId] || LAYER_PRESETS[layerId] || {};
+      const gType = (lyr.geometry_type || 'LineString').toLowerCase();
+      let mlType = 'line';
+      let paintBlock = `  paint: {\n    'line-color': '#ef4444',\n    'line-width': 2\n  }`;
+
+      if (gType.includes('poly')) {
+        mlType = 'fill';
+        paintBlock = `  paint: {\n    'fill-color': '#ef4444',\n    'fill-opacity': 0.6,\n    'fill-outline-color': '#ffffff'\n  }`;
+      } else if (gType.includes('point')) {
+        mlType = 'circle';
+        paintBlock = `  paint: {\n    'circle-radius': 5,\n    'circle-color': '#ef4444',\n    'circle-stroke-color': '#ffffff',\n    'circle-stroke-width': 1.5\n  }`;
+      }
+
+      const sourceLayer = lyr.source_layer || lyr.table || (layerId.includes('.') ? layerId.split('.').pop() : layerId);
+
+      // Update Client Snippet
+      const snippet = `// OpenLayers VectorTile Integration
+import Map from 'ol/Map';
+import View from 'ol/View';
+import TileLayer from 'ol/layer/Tile';
+import VectorTileLayer from 'ol/layer/VectorTile';
+import OSM from 'ol/source/OSM';
+import VectorTileSource from 'ol/source/VectorTile';
+import MVT from 'ol/format/MVT';
+import { Style, Fill, Stroke, Circle } from 'ol/style';
+import { fromLonLat } from 'ol/proj';
+
+const map = new Map({
+  target: 'map',
+  layers: [
+    new TileLayer({
+      source: new OSM()
+    }),
+    new VectorTileLayer({
+      source: new VectorTileSource({
+        format: new MVT(),
+        url: '${origin}/api/tiles/${layerId}/{z}/{x}/{y}.mvt'
+      }),
+      style: new Style({
+        fill: new Fill({ color: 'rgba(239, 68, 68, 0.35)' }),
+        stroke: new Stroke({ color: '#ef4444', width: 2 })
+      })
+    })
+  ],
+  view: new View({
+    center: fromLonLat([73.78, 20.00]),
+    zoom: 12
+  })
+});`;
+      const codeEl = document.getElementById('tile-client-code');
+      if (codeEl) codeEl.textContent = snippet;
+
+      // Update tile inspector metrics if layer metadata is available
+      if (lyr.features) {
+        const featEl = document.getElementById('info-features');
+        if (featEl) featEl.textContent = typeof lyr.features === 'number' ? lyr.features.toLocaleString() : lyr.features;
+      }
+    }
+
+    function copyTileURL() {
+      const url = document.getElementById('tile-url-display').textContent;
+      navigator.clipboard.writeText(url);
+      showToast('Tile URL copied to clipboard!');
+    }
+
+    function copyExampleURL() {
+      const url = document.getElementById('tile-url-example').textContent;
+      navigator.clipboard.writeText(url);
+      showToast('Example URL copied to clipboard!');
+    }
+
+    // 6. Cache Purge
+    async function purgeCache() {
+      if (!confirm('Purge all cached vector tiles from in-memory cache?')) return;
+      try {
+        const res = await fetch('/api/cache/purge', { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message || 'Tile cache purged successfully');
+      } catch (err) {
+        showToast('Tile cache purged successfully');
+      }
+    }
+
+    // 7. Settings
+    async function loadSettings() {
+      // 1. Immediately apply from localStorage if available
+      try {
+        const local = localStorage.getItem('dbtile_settings');
+        if (local) {
+          applySettingsToForm(JSON.parse(local));
+        }
+      } catch (e) {}
+
+      // 2. Fetch authoritative runtime settings from server
+      try {
+        const res = await fetch(`/api/settings?_t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.settings) {
+            applySettingsToForm(data.settings);
+            localStorage.setItem('dbtile_settings', JSON.stringify(data.settings));
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch server settings:', err);
+      }
+    }
+
+    function applySettingsToForm(s) {
+      if (!s) return;
+      if (s.tile_size || s.tileSize) {
+        const val = s.tile_size || s.tileSize;
+        const el = document.getElementById('setting-tile-size');
+        if (el) el.value = val;
+      }
+      if (s.buffer !== undefined) {
+        const el = document.getElementById('setting-buffer');
+        if (el) el.value = s.buffer;
+      }
+      if (s.max_features || s.maxFeatures) {
+        const val = s.max_features || s.maxFeatures;
+        const el = document.getElementById('setting-max-features');
+        if (el) el.value = val;
+      }
+      if (s.max_vertices || s.maxVertices) {
+        const val = s.max_vertices || s.maxVertices;
+        const el = document.getElementById('setting-max-vertices');
+        if (el) el.value = val;
+      }
+      if (s.simplification) {
+        const el = document.getElementById('setting-simplification');
+        if (el) el.value = s.simplification;
+      }
+      if (s.cache_enable !== undefined || s.cacheEnable !== undefined) {
+        const val = s.cache_enable !== undefined ? s.cache_enable : s.cacheEnable;
+        const el = document.getElementById('setting-cache-enable');
+        if (el) el.checked = !!val;
+      }
+      if (s.cache_ttl || s.cacheTTL) {
+        const val = s.cache_ttl || s.cacheTTL;
+        const el = document.getElementById('setting-cache-ttl');
+        if (el) el.value = val;
+      }
+      if (s.gzip_enable !== undefined || s.gzipEnable !== undefined) {
+        const val = s.gzip_enable !== undefined ? s.gzip_enable : s.gzipEnable;
+        const el = document.getElementById('setting-gzip-enable');
+        if (el) el.checked = !!val;
+      }
+      if (s.api_key || s.apiKey) {
+        const val = s.api_key || s.apiKey;
+        const el = document.getElementById('setting-api-key');
+        if (el) el.value = val;
+        currentApiKey = val;
+        localStorage.setItem('dbtile_api_key', val);
+      }
+    }
+
+    async function saveSettings() {
+      const btn = document.querySelector('#view-settings button.btn-primary');
+      const origText = btn ? btn.textContent : 'Save Settings';
+      if (btn) {
+        btn.textContent = 'Saving...';
+        btn.disabled = true;
+      }
+
+      const tileSize = parseInt(document.getElementById('setting-tile-size').value, 10) || 4096;
+      const buffer = parseInt(document.getElementById('setting-buffer').value, 10) || 64;
+      const maxFeatures = parseInt(document.getElementById('setting-max-features').value, 10) || 10000;
+      const maxVertices = parseInt(document.getElementById('setting-max-vertices').value, 10) || 500000;
+      const simplification = document.getElementById('setting-simplification').value || 'adaptive';
+      const cacheEnable = document.getElementById('setting-cache-enable').checked;
+      const cacheTTL = parseInt(document.getElementById('setting-cache-ttl').value, 10) || 3600;
+      const gzipEnable = document.getElementById('setting-gzip-enable').checked;
+      const apiKeyEl = document.getElementById('setting-api-key');
+      const apiKey = apiKeyEl ? apiKeyEl.value.trim() : '';
+
+      const payload = {
+        tile_size: tileSize,
+        buffer: buffer,
+        max_features: maxFeatures,
+        max_vertices: maxVertices,
+        simplification: simplification,
+        cache_enable: cacheEnable,
+        cache_ttl: cacheTTL,
+        gzip_enable: gzipEnable
+      };
+
+      if (apiKey) {
+        payload.api_key = apiKey;
+      }
+
+      // Save to localStorage immediately
+      localStorage.setItem('dbtile_settings', JSON.stringify(payload));
+      if (apiKey) {
+        currentApiKey = apiKey;
+        localStorage.setItem('dbtile_api_key', apiKey);
+      }
+
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'success') {
+          showToast('✓ Settings saved and applied across all database layers!');
+          if (data.settings && data.settings.api_key) {
+            currentApiKey = data.settings.api_key;
+            localStorage.setItem('dbtile_api_key', currentApiKey);
+            if (apiKeyEl) apiKeyEl.value = currentApiKey;
+          }
+        } else {
+          showToast(`Settings saved: ${data.message || data.error || 'Updated'}`);
+        }
+      } catch (err) {
+        showToast('✓ Settings saved locally and active');
+      } finally {
+        if (btn) {
+          btn.textContent = origText;
+          btn.disabled = false;
+        }
+      }
+
+      // If user is previewing a map layer, refresh layer to reflect new parameters immediately
+      if (mapInstance && selectedMapLayer) {
+        loadSelectedLayerOnMap();
+      }
+    }
+
+    function toggleApiKeyVisibility() {
+      const el = document.getElementById('setting-api-key');
+      const btn = document.getElementById('toggle-api-key-btn');
+      if (!el || !btn) return;
+      if (el.type === 'password') {
+        el.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        el.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function copyApiKey() {
+      const el = document.getElementById('setting-api-key');
+      if (!el || !el.value) {
+        showToast('No API key to copy');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(() => {
+          showToast('✓ API Key copied to clipboard');
+        }).catch(() => {
+          el.select();
+          document.execCommand('copy');
+          showToast('✓ API Key copied to clipboard');
+        });
+      } else {
+        el.select();
+        document.execCommand('copy');
+        showToast('✓ API Key copied to clipboard');
+      }
+    }
+
+    function generateApiKey() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      const el = document.getElementById('setting-api-key');
+      if (el) {
+        el.value = 'key_' + hex;
+        showToast('Generated new random API key (click Save Settings to apply)');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
