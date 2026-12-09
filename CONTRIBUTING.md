@@ -1,6 +1,6 @@
-# Contributing to dbtile_serve
+# Contributing to DBTileServe
 
-Thank you for your interest in contributing to **dbtile_serve**! As an open-source project, we welcome contributions from the community, including bug reports, documentation improvements, feature suggestions, and code contributions.
+Thank you for your interest in contributing to **DBTileServe**! As an open-source project, we welcome contributions from the community, including bug reports, documentation improvements, feature suggestions, and code contributions.
 
 ---
 
@@ -54,7 +54,7 @@ We are committed to providing a welcoming, inclusive, and harassment-free enviro
 ```bash
 # Clone the repository
 git clone https://github.com/your-org/dbtile_serve.git
-cd dbtile_serve
+cd DBTileServe
 
 # Copy environment template
 cp .env.example .env
@@ -79,4 +79,4 @@ make run
 
 ## License
 
-By contributing to `dbtile_serve`, you agree that your contributions will be licensed under the [Apache License, Version 2.0](LICENSE).
+By contributing to `DBTileServe`, you agree that your contributions will be licensed under the [Apache License, Version 2.0](LICENSE).

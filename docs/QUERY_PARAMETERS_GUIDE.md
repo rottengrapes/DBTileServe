@@ -1,6 +1,6 @@
-# Vector Tile Query Parameters Guide (`dbtile_serve`)
+# Vector Tile Query Parameters Guide (`DBTileServe`)
 
-This guide provides a comprehensive reference for passing query parameters, CQL spatial and attribute filters, bounding boxes, proximity queries, and styling/pagination options to the `dbtile_serve` tile server.
+This guide provides a comprehensive reference for passing query parameters, CQL spatial and attribute filters, bounding boxes, proximity queries, and styling/pagination options to the `DBTileServe` tile server.
 
 All parameters documented here are **fully supported across all four spatial database engines**:
 - **PostgreSQL / PostGIS**

@@ -1,0 +1,570 @@
+{
+  "info": {
+    "name": "DBTileServe APIs",
+    "description": "Complete Postman v2.1 collection for all DBTileServe HTTP APIs (Vector Tiles, TileJSON, Cache & Warming, Connections, Settings, Feature Records, OGC APIs, Auth, Health & Metrics).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:7800" },
+    { "key": "apiKey", "value": "bench-api-key" },
+    { "key": "username", "value": "admin" },
+    { "key": "password", "value": "Admin@4321" },
+    { "key": "connId", "value": "bench_pg" },
+    { "key": "schema", "value": "public" },
+    { "key": "table", "value": "bench_points" },
+    { "key": "layerId", "value": "bench_pg.public.bench_points" },
+    { "key": "recordId", "value": "1" },
+    { "key": "warmJobId", "value": "warm-1" },
+    { "key": "z", "value": "10" },
+    { "key": "x", "value": "719" },
+    { "key": "y", "value": "456" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login (JSON)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        },
+        {
+          "name": "Login Page (HTML)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Health, Metrics & Stats",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Prometheus Metrics",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/metrics"
+          }
+        },
+        {
+          "name": "Server Runtime Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Vector Tiles & TileJSON",
+      "item": [
+        {
+          "name": "All Layers Index (index.json)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/index.json"
+          }
+        },
+        {
+          "name": "Layer TileJSON Metadata",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/{{layerId}}.json"
+          }
+        },
+        {
+          "name": "List Public Layers",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/layers"
+          }
+        },
+        {
+          "name": "Get MVT Tile (v1 API)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/tiles/{{connId}}/{{schema}}.{{table}}/{{z}}/{{x}}/{{y}}.pbf",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "tiles", "{{connId}}", "{{schema}}.{{table}}", "{{z}}", "{{x}}", "{{y}}.pbf"],
+              "query": [
+                { "key": "resolution", "value": "4096", "disabled": true },
+                { "key": "buffer", "value": "64", "disabled": true },
+                { "key": "limit", "value": "10000", "disabled": true },
+                { "key": "filter", "value": "", "disabled": true },
+                { "key": "no_cache", "value": "false", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Head MVT Tile (v1 API)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "HEAD",
+            "url": "{{baseUrl}}/api/v1/tiles/{{connId}}/{{schema}}.{{table}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        },
+        {
+          "name": "Get MVT Tile (/tiles/{name})",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/tiles/{{layerId}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        },
+        {
+          "name": "Get MVT Tile (/tiles/{db}/{table})",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/tiles/{{connId}}/{{table}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        },
+        {
+          "name": "Get MVT Tile (/tiles/{db}/{schema}/{table})",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/tiles/{{connId}}/{{schema}}/{{table}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        },
+        {
+          "name": "Get MVT Tile (/api/tiles/{name})",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tiles/{{layerId}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        },
+        {
+          "name": "Get MVT Tile (/{name}/{z}/{x}/{y}.pbf)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/{{layerId}}/{{z}}/{{x}}/{{y}}.pbf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Tile Cache & Warming",
+      "item": [
+        {
+          "name": "Get Cache Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/cache/stats?connection={{connId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cache", "stats"],
+              "query": [
+                { "key": "connection", "value": "{{connId}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalidate Cache (All / Connection / Layer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connection\": \"{{connId}}\",\n  \"layer\": \"{{schema}}.{{table}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/cache/invalidate"
+          }
+        },
+        {
+          "name": "Purge All Tile Caches",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/cache/purge"
+          }
+        },
+        {
+          "name": "Start Cache Warming Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connection\": \"{{connId}}\",\n  \"layer\": \"{{schema}}.{{table}}\",\n  \"minzoom\": 8,\n  \"maxzoom\": 10,\n  \"bbox\": [72.4, 18.6, 73.4, 19.6],\n  \"concurrency\": 4\n}"
+            },
+            "url": "{{baseUrl}}/api/cache/warm"
+          }
+        },
+        {
+          "name": "List Cache Warming Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cache/warm"
+          }
+        },
+        {
+          "name": "Get Cache Warming Job Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cache/warm/{{warmJobId}}"
+          }
+        },
+        {
+          "name": "Cancel Cache Warming Job",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/cache/warm/{{warmJobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Database Connections",
+      "item": [
+        {
+          "name": "List Connections",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/connections"
+          }
+        },
+        {
+          "name": "Get Connection",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/connections/{{connId}}"
+          }
+        },
+        {
+          "name": "Test Connection Payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"test_pg\",\n  \"type\": \"postgres\",\n  \"host\": \"localhost\",\n  \"port\": \"5432\",\n  \"database\": \"geobench\",\n  \"user\": \"bench\",\n  \"password\": \"benchpass\",\n  \"sslmode\": \"disable\"\n}"
+            },
+            "url": "{{baseUrl}}/api/connections/test"
+          }
+        },
+        {
+          "name": "Test Existing Connection",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/connections/{{connId}}/test"
+          }
+        },
+        {
+          "name": "Add Connection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"my_postgres\",\n  \"type\": \"postgres\",\n  \"host\": \"localhost\",\n  \"port\": \"5432\",\n  \"database\": \"geobench\",\n  \"user\": \"bench\",\n  \"password\": \"benchpass\",\n  \"sslmode\": \"disable\"\n}"
+            },
+            "url": "{{baseUrl}}/api/connections"
+          }
+        },
+        {
+          "name": "Update Connection",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"my_postgres\",\n  \"type\": \"postgres\",\n  \"host\": \"localhost\",\n  \"port\": \"5432\",\n  \"database\": \"geobench\",\n  \"user\": \"bench\",\n  \"password\": \"benchpass\",\n  \"sslmode\": \"disable\"\n}"
+            },
+            "url": "{{baseUrl}}/api/connections/{{connId}}/edit"
+          }
+        },
+        {
+          "name": "Refresh All Connections",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/connections/refresh"
+          }
+        },
+        {
+          "name": "Refresh Single Connection",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/connections/{{connId}}/refresh"
+          }
+        },
+        {
+          "name": "Delete Connection",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/connections/{{connId}}/delete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Runtime Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/settings"
+          }
+        },
+        {
+          "name": "Save Settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tile_size\": 4096,\n  \"buffer\": 64,\n  \"max_features\": 1000000,\n  \"max_vertices\": 500000,\n  \"simplification\": \"adaptive\",\n  \"cache_enable\": true,\n  \"cache_ttl\": 3600,\n  \"gzip_enable\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/settings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Feature Records (GeoJSON)",
+      "item": [
+        {
+          "name": "Records Dispatcher",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/records"
+          }
+        },
+        {
+          "name": "Query Items ({db}/{schema}/{table}/items)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/records/{{connId}}/{{schema}}/{{table}}/items?limit=50&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "records", "{{connId}}", "{{schema}}", "{{table}}", "items"],
+              "query": [
+                { "key": "limit", "value": "50" },
+                { "key": "offset", "value": "0" },
+                { "key": "bbox", "value": "72.4,18.6,73.4,19.6", "disabled": true },
+                { "key": "cql_filter", "value": "", "disabled": true },
+                { "key": "sortby", "value": "+id", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Item ({db}/{schema}/{table}/items/{recordId})",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/records/{{connId}}/{{schema}}/{{table}}/items/{{recordId}}"
+          }
+        },
+        {
+          "name": "Query Items ({db}/{table}/items)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/records/{{connId}}/{{table}}/items?limit=50"
+          }
+        },
+        {
+          "name": "Query Items ({layer}/items)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/records/{{layerId}}/items?limit=50"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. OGC API",
+      "item": [
+        {
+          "name": "OGC Landing Page",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc"
+          }
+        },
+        {
+          "name": "OGC Conformance",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/conformance"
+          }
+        },
+        {
+          "name": "OGC OpenAPI Spec",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/api"
+          }
+        },
+        {
+          "name": "OGC Databases",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/databases"
+          }
+        },
+        {
+          "name": "OGC Database Detail",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/databases/{{connId}}"
+          }
+        },
+        {
+          "name": "OGC Collections",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections"
+          }
+        },
+        {
+          "name": "OGC Collections Catalog",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections/catalog"
+          }
+        },
+        {
+          "name": "OGC Queryables",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections/{{layerId}}/queryables"
+          }
+        },
+        {
+          "name": "OGC Collection Metadata",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections/{{layerId}}"
+          }
+        },
+        {
+          "name": "OGC Collection Items",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections/{{connId}}/{{schema}}/{{table}}/items?limit=50"
+          }
+        },
+        {
+          "name": "OGC Collection Item Detail",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/collections/{{connId}}/{{schema}}/{{table}}/items/{{recordId}}"
+          }
+        },
+        {
+          "name": "OGC Records",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/ogc/records"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. UI & Docs",
+      "item": [
+        {
+          "name": "Admin Dashboard (HTML)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "Layer Preview Page (HTML)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/{{layerId}}.html"
+          }
+        },
+        {
+          "name": "Settings Guide",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/settings-guide"
+          }
+        },
+        {
+          "name": "Developer Guide",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/developer_guide"
+          }
+        }
+      ]
+    }
+  ]
+}

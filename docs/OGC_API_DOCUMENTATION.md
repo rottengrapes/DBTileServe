@@ -1,6 +1,6 @@
-# OGC API & Feature Records Documentation (`dbtile_serve`)
+# OGC API & Feature Records Documentation (`DBTileServe`)
 
-Welcome to the comprehensive API and filtering reference for **`dbtile_serve`**. This guide covers:
+Welcome to the comprehensive API and filtering reference for **`DBTileServe`**. This guide covers:
 - **OGC API - Records & Features (Part 1: Core)** endpoints.
 - **Unified Collection & Table Feature Access** (`/ogc/collections/{table_id}` and `/ogc/collections/{table_id}/items`).
 - **Unified Feature Records API** (`/api/records`).
@@ -43,7 +43,7 @@ Welcome to the comprehensive API and filtering reference for **`dbtile_serve`**.
 
 ## 1. Architecture & Hierarchical Navigation Model
 
-`dbtile_serve` implements a clean, intuitive structure that organizes multi-database geospatial infrastructure into standard OGC API endpoints:
+`DBTileServe` implements a clean, intuitive structure that organizes multi-database geospatial infrastructure into standard OGC API endpoints:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -438,7 +438,7 @@ GET /api/records/Testing_postgres.airports/items?properties=name,iata_code&renam
 
 ## 4. OGC Common Query Language (CQL) Syntax Guide
 
-`dbtile_serve` includes an internal CQL translation engine (`db/cql.go`) that parses CQL expressions and translates them into native, indexed SQL or BSON queries.
+`DBTileServe` includes an internal CQL translation engine (`db/cql.go`) that parses CQL expressions and translates them into native, indexed SQL or BSON queries.
 
 ### Attribute Operators
 
@@ -479,7 +479,7 @@ filter=(type = 'large_airport' OR type = 'medium_airport') AND elevation_ft >= 5
 
 ## 5. Database Engine Compatibility Matrix
 
-`dbtile_serve` abstracts the underlying engine so that the exact same query syntax works across all 4 database types:
+`DBTileServe` abstracts the underlying engine so that the exact same query syntax works across all 4 database types:
 
 | Capability | PostgreSQL (PostGIS) | MySQL (8.0+) | Microsoft SQL Server | MongoDB (4.0+) |
 | :--- | :--- | :--- | :--- | :--- |

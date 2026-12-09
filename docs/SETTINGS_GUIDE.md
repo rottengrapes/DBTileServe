@@ -1,6 +1,6 @@
-# DB tile serve &mdash; Tile Settings & Optimization Guide
+# DBTileServe &mdash; Tile Settings & Optimization Guide
 
-This guide documents the technical mechanics, PostGIS and spatial engine interactions, defaults, and tuning recommendations for all configuration parameters available in the **Settings** view of `dbtile_serve`.
+This guide documents the technical mechanics, PostGIS and spatial engine interactions, defaults, and tuning recommendations for all configuration parameters available in the **Settings** view of `DBTileServe`.
 
 The interactive visual documentation page is also available directly at `http://localhost:17800/settings-guide.html` (or `/settings-guide`).
 

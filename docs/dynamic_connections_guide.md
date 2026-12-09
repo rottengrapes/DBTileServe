@@ -1,12 +1,12 @@
-# Guide: Dynamic Database Connections in dbtile_serve
+# Guide: Dynamic Database Connections in DBTileServe
 
-The `dbtile_serve` spatial server supports registering, updating, and removing database connections dynamically at runtime via HTTP REST endpoints. This eliminates the need to restart the Go application when adding new database connectors.
+The `DBTileServe` spatial server supports registering, updating, and removing database connections dynamically at runtime via HTTP REST endpoints. This eliminates the need to restart the Go application when adding new database connectors.
 
 ---
 
 ## 1. Registration / Update Endpoint
 
-To add a database connection or modify an existing one, send an HTTP `POST` request to the server's registration endpoint. If a connection with the same `id` already exists, `dbtile_serve` will safely close the old connection pool, initialize the new one, and reload the global spatial layers registry.
+To add a database connection or modify an existing one, send an HTTP `POST` request to the server's registration endpoint. If a connection with the same `id` already exists, `DBTileServe` will safely close the old connection pool, initialize the new one, and reload the global spatial layers registry.
 
 * **Endpoint**: `/api/connections`
 * **Method**: `POST`
@@ -179,7 +179,7 @@ To re-inspect a database and refresh its spatial layers without restarting the s
 
 ## 5. Querying Dynamic Layers
 
-Once registered, all discoverable spatial layers from that database are exposed via the standard `dbtile_serve` paths. The layers are prefixed with the connection's `id`.
+Once registered, all discoverable spatial layers from that database are exposed via the standard `DBTileServe` paths. The layers are prefixed with the connection's `id`.
 
 For example, if you register a database with `id: "my_db"` containing a spatial table `public.roads`:
 
@@ -266,13 +266,13 @@ def unregister_connection_in_tileserver(conn):
 
 ## 5. SQLite Persistence & Container Restart Lifecycle
 
-All dynamic database connections registered via `/api/connections` are automatically persisted into a local SQLite database (`connections.db`). When the Docker container is stopped, restarted, or rebuilt, `dbtile_serve` restores all dynamic connections and refreshes their spatial layers on startup.
+All dynamic database connections registered via `/api/connections` are automatically persisted into a local SQLite database (`connections.db`). When the Docker container is stopped, restarted, or rebuilt, `DBTileServe` restores all dynamic connections and refreshes their spatial layers on startup.
 
 ### How It Works:
 1. **Zero-CGO Pure Go SQLite Driver**: Uses `modernc.org/sqlite` ensuring 100% compatibility with `CGO_ENABLED=0` in Alpine Linux Docker containers.
 2. **Persistent Host Mount**: In `docker-compose.yml`, the host `./data` directory is mounted to `/root/data`.
 3. **Automatic Startup Restoration**:
-   - `dbtile_serve` boots up and initializes static databases from `config.toml`.
+   - `DBTileServe` boots up and initializes static databases from `config.toml`.
    - Reads `connections.db` from `/root/data/connections.db`.
    - Re-establishes connection pools for each stored dynamic database.
    - Discovers spatial layers for all dynamic databases alongside static ones.

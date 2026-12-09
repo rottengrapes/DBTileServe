@@ -902,7 +902,7 @@ func handleLoginPage(w http.ResponseWriter, r *http.Request) error {
 	content, err := os.ReadFile(loginPath)
 	if err != nil {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprintf(w, "<html><body><h2>DB tile serve Login</h2><form method='POST' action='/login'><input name='username' placeholder='admin'/><br/><input type='password' name='password' placeholder='password'/><br/><button type='submit'>Sign In</button></form></body></html>")
+		fmt.Fprintf(w, "<html><body><h2>DBTileServe Login</h2><form method='POST' action='/login'><input name='username' placeholder='admin'/><br/><input type='password' name='password' placeholder='password'/><br/><button type='submit'>Sign In</button></form></body></html>")
 		return nil
 	}
 
@@ -971,7 +971,7 @@ func handleDeveloperGuidePage(w http.ResponseWriter, r *http.Request) error {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusOK)
 		return json.NewEncoder(w).Encode(map[string]interface{}{
-			"title":   "dbtile_serve Developer Guide",
+			"title":   "DBTileServe Developer Guide",
 			"content": string(content),
 		})
 	}
@@ -5606,7 +5606,7 @@ func buildOGCRecordFeature(r *http.Request, layerKey string, lyr db.Layer, entry
 func handleOGCLandingPage(w http.ResponseWriter, r *http.Request) error {
 	urlBase := serverURLBase(r)
 	landing := OGCLandingPage{
-		Title:       "dbtile_serve OGC API - Records",
+		Title:       "DBTileServe OGC API - Records",
 		Description: "OGC API - Records catalog service exposing spatial vector layers across PostgreSQL, MySQL, SQL Server, and MongoDB.",
 		Links: []OGCLink{
 			{Rel: "self", Type: "application/json", Href: fmt.Sprintf("%s/ogc", urlBase), Title: "This document (OGC API - Records Landing Page)"},
@@ -5642,12 +5642,12 @@ func handleOGCOpenAPI(w http.ResponseWriter, r *http.Request) error {
 	doc := map[string]interface{}{
 		"openapi": "3.0.3",
 		"info": map[string]interface{}{
-			"title":       "dbtile_serve OGC API - Records",
+			"title":       "DBTileServe OGC API - Records",
 			"description": "Standard OGC API - Records service providing discovery, metadata cataloging, and spatial filtering of vector tile layers across PostgreSQL, MySQL, SQL Server, and MongoDB.",
 			"version":     programVersion,
 		},
 		"servers": []map[string]interface{}{
-			{"url": urlBase, "description": "dbtile_serve instance"},
+			{"url": urlBase, "description": "DBTileServe instance"},
 		},
 		"paths": map[string]interface{}{
 			"/ogc": map[string]interface{}{

@@ -1,4 +1,4 @@
-# Technical Documentation: Custom Multi-Database Spatial Tile Server (`dbtile_serve`)
+# Technical Documentation: Custom Multi-Database Spatial Tile Server (`DBTileServe`)
 
 This document provides a comprehensive technical overview of the custom spatial tile server implementation residing in `/opt/RG/vistastore/dbtile_serve`. It details feature comparisons with the official Crunchy Data `pg_tileserv`, system architecture, external dependencies, dynamic database connection management, end-to-end tile generation flows, code mappings, performance benchmarking, multi-database instance configuration, full API endpoints with request/response samples, and current limitations.
 
@@ -6,11 +6,11 @@ This document provides a comprehensive technical overview of the custom spatial 
 
 ## 1. Official `pg_tileserv` Feature Comparison
 
-The official Crunchy Data `pg_tileserv` is designed exclusively for PostgreSQL/PostGIS. Our custom implementation (`dbtile_serve`) extends this paradigm to support multiple spatial database engines (**PostgreSQL, MySQL, SQL Server, and MongoDB**).
+The official Crunchy Data `pg_tileserv` is designed exclusively for PostgreSQL/PostGIS. Our custom implementation (`DBTileServe`) extends this paradigm to support multiple spatial database engines (**PostgreSQL, MySQL, SQL Server, and MongoDB**).
 
 ### Feature Comparison Matrix
 
-| Feature | Official `pg_tileserv` | Custom `dbtile_serve` | Support Status | Notes / Implementation Differences |
+| Feature | Official `pg_tileserv` | Custom `DBTileServe` | Support Status | Notes / Implementation Differences |
 | :--- | :--- | :--- | :--- | :--- |
 | **PostgreSQL / PostGIS Support** | Yes | Yes | **Fully Supported** | Uses native PostGIS `ST_AsMVTGeom` & `ST_AsMVT`. |
 | **MySQL 8+ Support** | No | Yes | **Custom Feature** | Converts MySQL WKB geometries to MVT via `orb`. |
@@ -33,7 +33,7 @@ The official Crunchy Data `pg_tileserv` is designed exclusively for PostgreSQL/P
 
 ## 2. System Architecture
 
-`dbtile_serve` is built using Go. It abstracts spatial database backends behind a unified `SpatialDatabase` interface, allowing a single HTTP engine to dynamically serve MVT vector tiles from PostgreSQL, MySQL, SQL Server, and MongoDB simultaneously.
+`DBTileServe` is built using Go. It abstracts spatial database backends behind a unified `SpatialDatabase` interface, allowing a single HTTP engine to dynamically serve MVT vector tiles from PostgreSQL, MySQL, SQL Server, and MongoDB simultaneously.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -42,7 +42,7 @@ The official Crunchy Data `pg_tileserv` is designed exclusively for PostgreSQL/P
                                                  │ HTTP Requests
                                                  ▼
 ┌──────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                 dbtile_serve Router (Gorilla Mux)                                │
+│                                 DBTileServe Router (Gorilla Mux)                                │
 │                                         [Port: 17800]                                            │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ Catalog & Metadata API:                                                                          │
@@ -398,7 +398,7 @@ Updates runtime configuration in memory, persists to SQLite database across rest
 ### F. Authentication & API Key Security
 
 #### 10. Authentication & Security Architecture Overview
-`dbtile_serve` incorporates multi-tiered authentication:
+`DBTileServe` incorporates multi-tiered authentication:
 - **API Key Authentication**: All application APIs (`/api/connections`, `/api/stats`, `/api/settings`, `/api/cache/purge`, etc.) require a standard header:
   ```http
   X-API-Key: <API_KEY>
@@ -440,7 +440,7 @@ Clears user session and redirects to `/login`.
 
 ### B. OGC API - Records (Part 1: Core Standard)
 
-`dbtile_serve` exposes all discovered spatial layers across all connected databases (PostgreSQL, MySQL, SQL Server, and MongoDB) through standard **OGC API - Records** REST endpoints.
+`DBTileServe` exposes all discovered spatial layers across all connected databases (PostgreSQL, MySQL, SQL Server, and MongoDB) through standard **OGC API - Records** REST endpoints.
 
 #### 1. Landing Page (`GET /ogc`)
 The entry point providing navigational links to conformance, collections, and record search.
@@ -448,7 +448,7 @@ The entry point providing navigational links to conformance, collections, and re
 - **Response (`200 OK`)**:
   ```json
   {
-    "title": "dbtile_serve OGC API - Records",
+    "title": "DBTileServe OGC API - Records",
     "description": "OGC API - Records catalog service exposing spatial vector layers across PostgreSQL, MySQL, SQL Server, and MongoDB.",
     "links": [
       { "rel": "self", "type": "application/json", "href": "http://localhost:17800/ogc" },
@@ -605,7 +605,7 @@ Returns JSON Schema declaring the discoverable query attributes supported across
 ## 5. Official `pg_tileserv` Independence
 
 **Official `pg_tileserv` is NOT required as a dependency.**
-- `dbtile_serve` is a standalone Go application that compiles into a single executable binary.
+- `DBTileServe` is a standalone Go application that compiles into a single executable binary.
 - It directly manages native TCP database connections (`pgx`, `mysql`, `mssql`, `mongo-driver`).
 - All MVT tile generation, layer discovery, REST routing, and MapLibre GL UI previews are completely self-contained.
 
@@ -613,7 +613,7 @@ Returns JSON Schema declaring the discoverable query attributes supported across
 
 ## 6. Final Assessment & Summary
 
-### Can `dbtile_serve` be considered a complete replacement for official `pg_tileserv`?
+### Can `DBTileServe` be considered a complete replacement for official `pg_tileserv`?
 
 **YES, and it extends its capabilities significantly.**
-`dbtile_serve` provides complete feature parity for PostgreSQL/PostGIS vector tile serving while adding native support for **MySQL, SQL Server, and MongoDB**, enabling unified spatial vector tile rendering across disparate database systems from a single application engine.
+`DBTileServe` provides complete feature parity for PostgreSQL/PostGIS vector tile serving while adding native support for **MySQL, SQL Server, and MongoDB**, enabling unified spatial vector tile rendering across disparate database systems from a single application engine.

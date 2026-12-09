@@ -1,6 +1,8 @@
-# dbtile_serve — Developer Guide & API Reference
+# DBTileServe — Developer Guide & API Reference
 
-Welcome to the comprehensive **Developer Guide** for `dbtile_serve`. This guide documents the complete HTTP REST API surface, database connection lifecycles, vector tile generation, layer discovery, server management, and integration patterns.
+Welcome to the comprehensive **Developer Guide & API Reference** for `DBTileServe`. This single-source guide documents the complete HTTP REST API surface, database connection lifecycles, vector tile generation, tile caching & warming, layer discovery, OGC & Feature Records APIs, server management, and integration patterns.
+
+> **Postman Collection:** Import [DBTileServe.postman_collection.json](./DBTileServe.postman_collection.json) for ready-to-run requests covering every endpoint below.
 
 ---
 
@@ -27,12 +29,14 @@ Welcome to the comprehensive **Developer Guide** for `dbtile_serve`. This guide 
    - [Mapbox Vector Tile (`GET /{layer}/{z}/{x}/{y}.pbf`)](#53-mapbox-vector-tile-mvt)
    - [HTML Layer Preview (`GET /{layer}.html`)](#54-html-layer-preview)
    - [Layers Catalog API (`GET /api/layers`)](#55-layers-catalog-api)
-6. [Server Telemetry & Operational APIs](#6-server-telemetry--operational-apis)
+6. [Server Telemetry, Caching & Operational APIs](#6-server-telemetry--operational-apis)
    - [Server Stats (`GET /api/stats`)](#61-server-stats)
-   - [Tile Cache Purge (`POST /api/cache/purge`)](#62-tile-cache-purge)
+   - [Tile Cache Stats, Invalidation, Purge & Warming (`/api/cache/*`)](#62-tile-cache-purge)
    - [Settings API (`GET|POST /api/settings`)](#63-settings-api)
    - [Health Check & Prometheus Metrics (`GET /health`, `GET /metrics`)](#64-health-check--prometheus-metrics)
-   - [OGC API - Records](#65-ogc-api---records)
+   - [OGC API - Features & Records (`/ogc/*`, `/collections/*`)](#65-ogc-api---records)
+   - [Feature Records API (`GET /api/records/*`)](#66-feature-records-api-geojson--cql)
+   - [UI & Built-in Documentation Endpoints](#67-ui--built-in-documentation-endpoints)
 7. [Client Integration Recipes](#7-client-integration-recipes)
    - [cURL Command Reference](#71-curl-command-reference)
    - [Python / Django Synchronization Hooks](#72-python--django-synchronization-hooks)
@@ -43,7 +47,7 @@ Welcome to the comprehensive **Developer Guide** for `dbtile_serve`. This guide 
 
 ## 1. Architecture & Design Overview
 
-`dbtile_serve` is a high-throughput spatial vector tile server written in Go. It connects natively to spatial databases and generates Mapbox Vector Tiles (MVT / `.pbf`) on-the-fly.
+`DBTileServe` is a high-throughput spatial vector tile server written in Go. It connects natively to spatial databases and generates Mapbox Vector Tiles (MVT / `.pbf`) on-the-fly.
 
 ```
                            +-------------------------------------+
@@ -84,10 +88,19 @@ Welcome to the comprehensive **Developer Guide** for `dbtile_serve`. This guide 
 
 ## 2. Authentication & Security
 
-Administrative endpoints (`/api/connections`, `/api/settings`, `/api/cache/purge`, `/api/stats`) are protected when an `API_KEY` is configured in `.env` or Server Settings.
+Administrative endpoints (`/api/connections`, `/api/settings`, `/api/cache/*`, `/api/stats`, `/api/records*`) are protected when an `API_KEY` is configured in `.env` or Server Settings.
+
+### Auth Endpoints:
+* **Login (JSON or Form)**: `POST /api/auth/login` (aliases: `POST /login`, `POST /login.html`)
+  ```json
+  { "username": "admin", "password": "your-password" }
+  ```
+  Returns `{"status": "success", "token": "<session_token>", "api_key": "<api_key>"}` when `Accept: application/json` or `Content-Type: application/json` is sent, and sets `session_id` + `dbtile_api_key` cookies.
+* **Logout**: `GET | POST /api/auth/logout` (alias: `GET | POST /logout`) — clears the `session_id` cookie.
+* **Login Page (HTML)**: `GET /login` (alias: `GET /login.html`).
 
 ### How to Authenticate:
-You can provide the API key using any of the following three methods:
+You can provide the API key using any of the following four methods:
 
 1. **Header `X-API-Key`**:
    ```http
@@ -102,17 +115,16 @@ You can provide the API key using any of the following three methods:
    GET /api/connections?api_key=your_secret_api_key
    ```
 4. **Browser Session Cookie**:
-   Browser users logging in via `/login` receive an encrypted `session_id` cookie valid for 24 hours.
+   Browser users logging in via `/login` or `/api/auth/login` receive an `HttpOnly` `session_id` cookie valid for 24 hours.
 
 > **Public Endpoints (No Auth Required)**:
-> - Tile metadata: `/{layer}.json`
-> - Vector tiles: `/{layer}/{z}/{x}/{y}.pbf`
+> - Tile metadata: `/{layer}.json`, `/index.json`
+> - Vector tiles: `/api/v1/tiles/...`, `/tiles/...`, `/api/tiles/...`, `/{layer}/{z}/{x}/{y}.pbf` (and `.mvt`)
 > - Layer preview: `/{layer}.html`
-> - Catalog index: `/index.json`
 > - Layers list: `/api/layers`
-> - Health check: `/health`
-> - Metrics: `/metrics`
-> - Developer Guide: `/developer-guide`, `/developer_guide.md`, `/api/developer_guide`
+> - Health check & Metrics: `/health`, `/metrics`
+> - Auth & Guides: `/login`, `/logout`, `/api/auth/login`, `/api/auth/logout`, `/settings-guide`, `/developer-guide`, `/developer_guide.md`, `/api/developer_guide`
+> - OGC APIs: `/ogc/*`, `/collections/*`, `/records/*`, `/conformance`
 
 ---
 
@@ -602,18 +614,27 @@ Returns standard Mapbox TileJSON v2.2.0 metadata for a layer.
 ---
 
 ### 5.3 Mapbox Vector Tile (MVT) & Query Parameters
-Returns binary gzip-compressed Mapbox Vector Tile protocol buffer (`.pbf`).
+Returns binary gzip-compressed Mapbox Vector Tile protocol buffer (`.pbf` / `.mvt`). All route patterns below invoke the same tile pipeline:
 
-* **Endpoint**: `GET /{layer}/{z}/{x}/{y}.pbf`
-* **Example**: `GET /prod_postgres.public.polygons_large/14/4823/6160.pbf`
+* **Supported Endpoints**:
+  * `GET | HEAD /api/v1/tiles/{db}/{table}/{z}/{x}/{y}.{ext}` *(versioned XYZ endpoint; `{table}` may be `table` or `schema.table`)*
+  * `GET /tiles/{name}/{z}/{x}/{y}.{ext}`
+  * `GET /tiles/{db}/{table}/{z}/{x}/{y}.{ext}`
+  * `GET /tiles/{db}/{schema}/{table}/{z}/{x}/{y}.{ext}`
+  * `GET /api/tiles/{name}/{z}/{x}/{y}.{ext}`
+  * `GET /{name}/{z}/{x}/{y}.{ext}`
+  * `GET /{db}/{table}/{z}/{x}/{y}.{ext}`
+  * `GET /{db}/{schema}/{table}/{z}/{x}/{y}.{ext}`
+* **Example**: `GET /api/v1/tiles/prod_postgres/public.polygons_large/14/4823/6160.pbf`
 * **Headers returned**:
   * `Content-Type: application/vnd.mapbox-vector-tile`
-  * `Content-Encoding: gzip`
+  * `Content-Encoding: gzip` (when `Accept-Encoding: gzip` and gzip enabled)
+  * `X-Tile-Cache`: `l1` (memory LRU hit), `l2` / `shared` (Redis hit), `generated` (miss/stored), `uncached` (cache disabled or bypassed via `?no_cache=true`)
   * `Cache-Control: public, max-age=3600`
 
 #### Comprehensive Query Parameter Reference (All 14 Categories):
 
-`dbtile_serve` supports an extensive, unified parameter set across all database backends (PostgreSQL, MySQL, SQL Server, MongoDB):
+`DBTileServe` supports an extensive, unified parameter set across all database backends (PostgreSQL, MySQL, SQL Server, MongoDB):
 
 ##### 1. Spatial Parameters
 | Parameter | Type / Example | Purpose & Behavior |
@@ -792,17 +813,33 @@ Returns real-time telemetry: connection counts, active layers, request throughpu
 
 ---
 
-### 6.2 Tile Cache Purge
-Invalidates all in-memory LRU tile caches across all layers immediately.
+### 6.2 Tile Cache Management, Stats & Warming (`/api/cache/*`)
 
-* **Endpoint**: `POST /api/cache/purge`
-* **Response**:
-```json
-{
-  "status": "success",
-  "message": "Tile cache purged successfully"
-}
-```
+* **Get Cache Stats**: `GET /api/cache/stats[?connection=<id>]`
+  Returns cache configuration, runtime status, backend (`memory-lru`, `redis`, `memory-lru+redis`), cumulative counters, and memory LRU stats (`entries`, `bytes`, `max_bytes`, `evictions`, `expired`, `stores`, `clears`).
+* **Invalidate Cache**: `POST /api/cache/invalidate`
+  Invalidates cached tiles globally, per connection, or per layer (pass JSON body or query params `connection`, `layer`; omit both to invalidate all):
+  ```json
+  { "connection": "bench_pg", "layer": "public.bench_points" }
+  ```
+* **Purge All Tile Caches**: `POST /api/cache/purge`
+  Invalidates all in-memory and shared tile caches across all layers immediately.
+* **Start Cache Warming Job**: `POST /api/cache/warm`
+  Pre-generates tiles for a layer, zoom range, and lon/lat bounding box (capped at `200,000` tiles per job):
+  ```json
+  {
+    "connection": "bench_pg",
+    "layer": "public.bench_points",
+    "minzoom": 8,
+    "maxzoom": 12,
+    "bbox": [72.4, 18.6, 73.4, 19.6],
+    "concurrency": 4,
+    "query": ""
+  }
+  ```
+* **List Warming Jobs**: `GET /api/cache/warm`
+* **Get Warming Job Status**: `GET /api/cache/warm/{id}`
+* **Cancel Warming Job**: `DELETE /api/cache/warm/{id}`
 
 ---
 
@@ -836,21 +873,43 @@ Full compliance with OGC API - Records Core and OGC API - Common:
 
 #### Core Discovery:
 * **Landing Page**: `GET /ogc`
-* **Conformance Declaration**: `GET /ogc/conformance`
+* **Conformance Declaration**: `GET /ogc/conformance` (alias: `GET /conformance`)
 * **OpenAPI 3.0 Specification**: `GET /ogc/api`
-* **Queryables Schema**: `GET /ogc/queryables`
+* **Queryables Schema**: `GET /ogc/queryables`, `GET /ogc/collections/{collectionId}/queryables`
 
 #### Collections & Tables:
-* **All Discovered Tables (Union Response)**: `GET /ogc/collections`
+* **All Discovered Tables (Union Response)**: `GET /ogc/collections` (alias: `GET /collections`)
   * *Supports filtering*: `filter` / `cql_filter` (CQL/CQL2 expressions), `database` / `db`, `schema`, `table` / `name`, `type` / `geometry_type`, `srid`, `bbox`, `q` / `search`, `limit`, `offset`, `sortby`.
-  * *Collections Catalog Mode*: `GET /ogc/collections/catalog` or `GET /ogc/collections?format=collections`.
-* **Table Info**: `GET /ogc/collections/{table_id}` (also `GET /ogc/collections/{db}/{table}` or `GET /ogc/collections/{db}/{schema}/{table}`). Returns table metadata, column definitions, bounds, SRID, and links.
-* **All Features**: `GET /ogc/collections/{table_id}/items` (also `GET /ogc/collections/{db}/{table}/items` or `GET /ogc/collections/{db}/{schema}/{table}/items`). Returns all rows/features with full CQL, bbox, datetime, attribute filtering, and sorting.
-* **Single Feature**: `GET /ogc/collections/{table_id}/items/{recordId}`.
+  * *Collections Catalog Mode*: `GET /ogc/collections/catalog` (alias: `GET /collections/catalog`) or `GET /ogc/collections?format=collections`.
+* **Table Info**: `GET /ogc/collections/{table_id}` (also `/collections/{table_id}`, `/ogc/collections/{db}/{table}`, `/ogc/collections/{db}/{schema}/{table}`). Returns table metadata, column definitions, bounds, SRID, and links.
+* **All Features**: `GET /ogc/collections/{table_id}/items` (also `/collections/{table_id}/items`, `/ogc/collections/{db}/{table}/items`, `/ogc/collections/{db}/{schema}/{table}/items`). Returns all rows/features with full CQL, bbox, datetime, attribute filtering, and sorting.
+* **Single Feature**: `GET /ogc/collections/{table_id}/items/{recordId}` (and `/collections/...`, `{db}/{table}/items/{recordId}`, `{db}/{schema}/{table}/items/{recordId}`).
+* **OGC Records**: `GET /ogc/records` (alias: `GET /records`), `GET /ogc/records/{recordId}`, `GET /ogc/records/{db}/{table}`, `GET /ogc/records/{db}/{schema}/{table}`.
 
 #### Databases Endpoints (`/ogc/databases`):
 * **All Databases**: `GET /ogc/databases` (lists all registered databases).
 * **Database Detail**: `GET /ogc/databases/{database}` (metadata and collections summary for `{database}`).
+
+---
+
+### 6.6 Feature Records API (GeoJSON + CQL)
+Query raw GeoJSON features/rows with CQL filtering, bounding box, projection, sorting (`+col`, `-col`, `col:asc`, `col:desc`), and pagination (`limit`, `offset`):
+
+* `GET /api/records` (dispatcher)
+* `GET /api/records/items`
+* `GET /api/records/{db}/{schema}/{table}/items` & `GET /api/records/{db}/{schema}/{table}/items/{recordId}`
+* `GET /api/records/{db}/{table}/items` & `GET /api/records/{db}/{table}/items/{recordId}`
+* `GET /api/records/{layer}/items` & `GET /api/records/{layer}/items/{recordId}`
+* Fallbacks without `/items`: `GET /api/records/{db}/{schema}/{table}`, `GET /api/records/{db}/{table}`, `GET /api/records/{layer}`
+
+---
+
+### 6.7 UI & Built-in Documentation Endpoints
+* `GET /`, `GET /index.html` — Admin & Layer Preview Dashboard (Protected UI)
+* `GET /{name}.html` — Interactive MapLibre layer preview page (Public)
+* `GET /static/*` — Static frontend assets
+* `GET /settings-guide`, `GET /settings-guide.html` — Settings guide page
+* `GET /developer-guide`, `GET /developer_guide`, `GET /developer-guide.md`, `GET /docs/developer_guide.md`, `GET /api/developer_guide` — Embedded developer guide
 
 ---
 
@@ -914,7 +973,7 @@ curl -X POST http://localhost:7800/api/connections/test \
 
 ### 7.2 Python / Django Synchronization Hooks
 
-Use this synchronization module in your Django application to mirror database connections created in your Django administration or models directly into `dbtile_serve`:
+Use this synchronization module in your Django application to mirror database connections created in your Django administration or models directly into `DBTileServe`:
 
 ```python
 import json
@@ -932,7 +991,7 @@ def _headers():
 
 def sync_connection_to_tileserver(conn_id, db_type, host, port, database, user, password, sslmode="disable"):
     """
-    Registers or updates a dynamic database connector in dbtile_serve.
+    Registers or updates a dynamic database connector in DBTileServe.
     """
     url = f"{TILESERVER_URL}/api/connections"
     payload = {
@@ -969,7 +1028,7 @@ def refresh_tileserver_connection(conn_id):
 
 def delete_tileserver_connection(conn_id):
     """
-    Removes a database connection and its spatial layers from dbtile_serve.
+    Removes a database connection and its spatial layers from DBTileServe.
     """
     url = f"{TILESERVER_URL}/api/connections/{conn_id}"
     req = urllib.request.Request(url, headers=_headers(), method="DELETE")
@@ -1034,7 +1093,7 @@ async function deleteConnection(id) {
 
 ## 8. Error Handling & HTTP Status Codes
 
-`dbtile_serve` returns structured JSON error responses for all `/api/` endpoints:
+`DBTileServe` returns structured JSON error responses for all `/api/` endpoints:
 
 ```json
 {
